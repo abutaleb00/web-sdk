@@ -3,205 +3,518 @@
   <head>
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1" />
-    <title>Northbank — Open an account</title>
+    <meta name="theme-color" content="#1E40AF" />
+    <title>Northbank — Open an account in minutes</title>
     <style>
-      /* ── brand tokens: change these five and the page is yours ───────────────────────────── */
+      /*
+        Every class is prefixed app- and every token is --app-*.
+        The SDK bundle injects its own global stylesheet (.card, .btn-primary, .input-field, …)
+        and its own --ekyc-* variables; unprefixed names here would be repainted by it.
+      */
       :root {
-        --brand: #1e40af;
-        --brand-dark: #152f85;
-        --ink: #0f172a;
-        --muted: #5b6b85;
-        --line: #e2e8f0;
-        --bg: #f7f9fc;
-        --card: #ffffff;
-        --ok: #16a34a;
-        --radius: 16px;
-        --shadow: 0 18px 40px -24px rgba(15, 23, 42, 0.35);
+        --app-brand: #1e40af;
+        --app-brand-dark: #16318a;
+        --app-brand-soft: #eef2ff;
+        --app-brand-line: #c7d2fe;
+        --app-accent: #0ea5e9;
+        --app-ink: #0b1220;
+        --app-ink-2: #334155;
+        --app-ink-3: #64748b;
+        --app-line: #e5e9f2;
+        --app-bg: #ffffff;
+        --app-bg-2: #f7f9fc;
+        --app-ok: #047857;
+        --app-ok-soft: #ecfdf5;
+        --app-bad: #b91c1c;
+        --app-bad-soft: #fef2f2;
+        --app-r: 16px;
+        --app-shadow: 0 1px 2px rgba(11, 18, 32, 0.04), 0 12px 32px -16px rgba(11, 18, 32, 0.25);
+        --app-shadow-lg: 0 24px 64px -24px rgba(11, 18, 32, 0.35);
       }
-      * { box-sizing: border-box; }
-      html, body { margin: 0; }
+      *, *::before, *::after { box-sizing: border-box; }
+      html { scroll-behavior: smooth; }
       body {
-        background: var(--bg);
-        color: var(--ink);
-        font: 15px/1.6 system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+        margin: 0;
+        background: var(--app-bg);
+        color: var(--app-ink);
+        font: 16px/1.6 system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
         -webkit-font-smoothing: antialiased;
       }
+      .app-wrap { width: 100%; max-width: 1140px; margin: 0 auto; padding: 0 20px; }
 
-      .wrap { max-width: 1080px; margin: 0 auto; padding: 0 20px; }
+      /* ── header ─────────────────────────────────────────────────────────────────────────── */
+      .app-header {
+        position: sticky; top: 0; z-index: 40;
+        background: rgba(255, 255, 255, 0.86); backdrop-filter: saturate(140%) blur(10px);
+        border-bottom: 1px solid var(--app-line);
+      }
+      .app-header-inner { display: flex; align-items: center; gap: 28px; height: 68px; }
+      .app-logo { display: flex; align-items: center; gap: 10px; font-weight: 800; font-size: 17px; letter-spacing: -0.3px; }
+      .app-logo-mark {
+        width: 34px; height: 34px; border-radius: 11px; display: grid; place-items: center; color: #fff;
+        background: linear-gradient(140deg, var(--app-brand), #4338ca); font-size: 13px; font-weight: 800;
+        box-shadow: 0 6px 16px -8px var(--app-brand);
+      }
+      .app-nav { display: flex; gap: 26px; margin-left: 12px; font-size: 14.5px; color: var(--app-ink-2); }
+      .app-nav a { color: inherit; text-decoration: none; }
+      .app-nav a:hover { color: var(--app-brand); }
+      .app-header-actions { margin-left: auto; display: flex; align-items: center; gap: 10px; }
+      @media (max-width: 860px) { .app-nav { display: none; } }
 
-      /* ── header ──────────────────────────────────────────────────────────────────────────── */
-      header {
-        position: sticky; top: 0; z-index: 10; background: rgba(255, 255, 255, 0.9);
-        backdrop-filter: blur(8px); border-bottom: 1px solid var(--line);
+      /* ── buttons ────────────────────────────────────────────────────────────────────────── */
+      .app-btn {
+        display: inline-flex; align-items: center; justify-content: center; gap: 9px;
+        height: 46px; padding: 0 20px; border: 1px solid transparent; border-radius: 12px;
+        font: 600 14.5px/1 inherit; cursor: pointer; text-decoration: none; white-space: nowrap;
+        transition: transform 0.12s ease, box-shadow 0.2s ease, background 0.2s ease;
       }
-      header .wrap { display: flex; align-items: center; gap: 24px; height: 64px; }
-      .logo { display: flex; align-items: center; gap: 10px; font-weight: 800; letter-spacing: -0.3px; font-size: 17px; }
-      .logo .mark {
-        width: 32px; height: 32px; border-radius: 10px; display: grid; place-items: center; color: #fff;
-        background: linear-gradient(135deg, var(--brand), var(--brand-dark)); font-size: 14px; font-weight: 800;
+      .app-btn:active { transform: translateY(1px); }
+      .app-btn-primary {
+        background: linear-gradient(140deg, var(--app-brand), #3730a3); color: #fff;
+        box-shadow: 0 12px 26px -14px var(--app-brand);
       }
-      nav { display: flex; gap: 22px; margin-left: auto; font-size: 14px; color: var(--muted); }
-      nav a { color: inherit; text-decoration: none; }
-      nav a:hover { color: var(--ink); }
-      @media (max-width: 720px) { nav { display: none; } }
+      .app-btn-primary:hover { box-shadow: 0 16px 32px -14px var(--app-brand); }
+      .app-btn-primary:disabled { opacity: 0.55; cursor: not-allowed; box-shadow: none; }
+      .app-btn-quiet { background: #fff; border-color: var(--app-line); color: var(--app-ink); }
+      .app-btn-quiet:hover { border-color: var(--app-brand-line); }
+      .app-btn-sm { height: 38px; padding: 0 14px; font-size: 13.5px; border-radius: 10px; }
 
-      /* ── hero ────────────────────────────────────────────────────────────────────────────── */
-      .hero { padding: 64px 0 48px; display: grid; grid-template-columns: 1.15fr 1fr; gap: 48px; align-items: center; }
-      @media (max-width: 880px) { .hero { grid-template-columns: 1fr; padding: 40px 0 32px; gap: 32px; } }
-      .eyebrow {
-        display: inline-flex; align-items: center; gap: 7px; font-size: 12px; font-weight: 700;
-        text-transform: uppercase; letter-spacing: 0.08em; color: var(--brand);
-        background: color-mix(in srgb, var(--brand) 10%, #fff); border: 1px solid color-mix(in srgb, var(--brand) 25%, #fff);
-        padding: 5px 11px; border-radius: 99px;
+      /* ── hero ───────────────────────────────────────────────────────────────────────────── */
+      .app-hero { position: relative; overflow: hidden; }
+      .app-hero::before {
+        content: ""; position: absolute; inset: -140px 0 auto -10%; height: 620px; z-index: -1;
+        background:
+          radial-gradient(620px 320px at 18% 30%, rgba(99, 102, 241, 0.14), transparent 62%),
+          radial-gradient(520px 300px at 85% 10%, rgba(14, 165, 233, 0.12), transparent 60%);
       }
-      h1 { font-size: clamp(30px, 5vw, 46px); line-height: 1.12; letter-spacing: -1.1px; margin: 16px 0 12px; }
-      .lede { font-size: 17px; color: var(--muted); max-width: 46ch; margin: 0 0 26px; }
+      .app-hero-grid {
+        display: grid; grid-template-columns: 1.08fr 0.92fr; gap: 56px; align-items: center;
+        padding: 76px 0 72px;
+      }
+      @media (max-width: 960px) { .app-hero-grid { grid-template-columns: 1fr; gap: 40px; padding: 48px 0 40px; } }
 
-      .cta {
-        display: inline-flex; align-items: center; justify-content: center; gap: 10px;
-        height: 52px; padding: 0 26px; border: 0; border-radius: 12px; cursor: pointer;
-        background: linear-gradient(135deg, var(--brand), var(--brand-dark)); color: #fff;
-        font-size: 15px; font-weight: 700; box-shadow: 0 10px 24px -12px var(--brand);
+      .app-eyebrow {
+        display: inline-flex; align-items: center; gap: 8px; margin-bottom: 18px;
+        padding: 6px 13px; border-radius: 99px; font-size: 12.5px; font-weight: 700;
+        letter-spacing: 0.04em; text-transform: uppercase;
+        color: var(--app-brand); background: var(--app-brand-soft); border: 1px solid var(--app-brand-line);
       }
-      .cta:hover { filter: brightness(1.05); }
-      .cta:disabled { opacity: 0.5; cursor: not-allowed; filter: none; }
-      .cta-note { margin-top: 12px; font-size: 13px; color: var(--muted); }
+      .app-h1 { font-size: clamp(34px, 5.2vw, 54px); line-height: 1.08; letter-spacing: -1.6px; margin: 0 0 18px; }
+      .app-h1 em { font-style: normal; color: var(--app-brand); }
+      .app-lede { font-size: 17.5px; color: var(--app-ink-2); max-width: 48ch; margin: 0 0 28px; }
+      .app-cta-row { display: flex; flex-wrap: wrap; gap: 12px; align-items: center; }
+      .app-cta-note { margin-top: 14px; font-size: 13.5px; color: var(--app-ink-3); }
 
-      .assurances { display: flex; flex-wrap: wrap; gap: 18px; margin-top: 26px; font-size: 13px; color: var(--muted); }
-      .assurances span { display: inline-flex; align-items: center; gap: 7px; }
-      .dot { width: 7px; height: 7px; border-radius: 50%; background: var(--ok); }
+      .app-trust { display: flex; flex-wrap: wrap; gap: 10px 22px; margin-top: 30px; }
+      .app-trust span { display: inline-flex; align-items: center; gap: 8px; font-size: 13.5px; color: var(--app-ink-2); }
+      .app-trust svg { color: var(--app-ok); flex: none; }
 
-      /* ── hero card ───────────────────────────────────────────────────────────────────────── */
-      .panel { background: var(--card); border: 1px solid var(--line); border-radius: var(--radius); box-shadow: var(--shadow); }
-      .steps { padding: 22px; display: grid; gap: 14px; }
-      .step { display: flex; gap: 13px; align-items: flex-start; }
-      .step .n {
-        flex: none; width: 27px; height: 27px; border-radius: 9px; display: grid; place-items: center;
-        font-size: 12px; font-weight: 800; color: var(--brand);
-        background: color-mix(in srgb, var(--brand) 10%, #fff);
+      /* device mock */
+      .app-device {
+        position: relative; margin: 0 auto; width: 100%; max-width: 380px;
+        border-radius: 28px; padding: 10px; background: #0b1220;
+        box-shadow: var(--app-shadow-lg);
       }
-      .step h3 { margin: 0 0 2px; font-size: 14px; }
-      .step p { margin: 0; font-size: 13px; color: var(--muted); }
-      .panel .foot { border-top: 1px solid var(--line); padding: 13px 22px; font-size: 12.5px; color: var(--muted); }
+      .app-device-screen { border-radius: 20px; background: var(--app-bg-2); overflow: hidden; }
+      .app-device-bar {
+        display: flex; align-items: center; gap: 7px; padding: 10px 14px;
+        background: #fff; border-bottom: 1px solid var(--app-line);
+      }
+      .app-device-bar i { width: 9px; height: 9px; border-radius: 50%; background: #e2e8f0; display: block; }
+      .app-device-bar b { margin-left: 6px; font: 600 11.5px/1 inherit; color: var(--app-ink-3); }
+      .app-device-body { padding: 18px 16px 22px; display: grid; gap: 12px; }
+      .app-mock-card {
+        border-radius: 14px; border: 1px solid var(--app-line); background: #fff; padding: 14px;
+        display: grid; gap: 10px; box-shadow: 0 1px 2px rgba(11, 18, 32, 0.04);
+      }
+      .app-mock-head { display: flex; align-items: center; gap: 10px; }
+      .app-mock-dot {
+        width: 32px; height: 32px; border-radius: 10px; display: grid; place-items: center;
+        background: var(--app-brand-soft); color: var(--app-brand); flex: none;
+      }
+      .app-mock-title { font: 700 13px/1.3 inherit; }
+      .app-mock-sub { font-size: 11.5px; color: var(--app-ink-3); }
+      .app-mock-line { height: 9px; border-radius: 5px; background: #eef2f7; }
+      .app-mock-line.app-w70 { width: 70%; }
+      .app-mock-line.app-w45 { width: 45%; }
+      .app-mock-chip {
+        display: inline-flex; align-items: center; gap: 6px; align-self: start;
+        padding: 4px 10px; border-radius: 99px; font: 700 10.5px/1 inherit;
+        background: var(--app-ok-soft); color: var(--app-ok);
+      }
+      .app-mock-btn {
+        height: 36px; border-radius: 10px; display: grid; place-items: center;
+        background: linear-gradient(140deg, var(--app-brand), #3730a3); color: #fff;
+        font: 600 12.5px/1 inherit;
+      }
 
-      /* ── result ──────────────────────────────────────────────────────────────────────────── */
-      #result { display: none; margin: 0 0 56px; padding: 24px; }
-      #result.show { display: block; }
-      #result h2 { margin: 0 0 4px; font-size: 20px; }
-      #result .sub { margin: 0 0 18px; color: var(--muted); font-size: 14px; }
-      .fields { display: grid; grid-template-columns: repeat(auto-fit, minmax(190px, 1fr)); gap: 12px; }
-      .f { border: 1px solid var(--line); border-radius: 11px; padding: 11px 13px; background: var(--bg); }
-      .f .k { font-size: 10.5px; text-transform: uppercase; letter-spacing: 0.07em; color: var(--muted); font-weight: 700; }
-      .f .v { font-size: 14px; font-weight: 600; margin-top: 2px; word-break: break-word; }
-      .badge {
-        display: inline-flex; align-items: center; gap: 6px; font-size: 12px; font-weight: 700;
-        padding: 4px 10px; border-radius: 99px; background: color-mix(in srgb, var(--ok) 12%, #fff);
-        color: var(--ok); border: 1px solid color-mix(in srgb, var(--ok) 30%, #fff);
+      /* ── sections ───────────────────────────────────────────────────────────────────────── */
+      .app-section { padding: 72px 0; }
+      .app-section-alt { background: var(--app-bg-2); border-block: 1px solid var(--app-line); }
+      .app-section-head { max-width: 62ch; margin: 0 0 36px; }
+      .app-kicker {
+        font-size: 12.5px; font-weight: 700; letter-spacing: 0.08em; text-transform: uppercase;
+        color: var(--app-brand); margin: 0 0 10px;
       }
-      .badge.bad { background: #fef2f2; color: #dc2626; border-color: #fecaca; }
+      .app-h2 { font-size: clamp(24px, 3.2vw, 32px); line-height: 1.2; letter-spacing: -0.8px; margin: 0 0 10px; }
+      .app-section-head p { margin: 0; color: var(--app-ink-2); font-size: 16px; }
 
-      /* ── the SDK overlay ─────────────────────────────────────────────────────────────────── */
-      .overlay {
-        position: fixed; inset: 0; z-index: 50; display: none;
-        background: rgba(9, 15, 28, 0.55); backdrop-filter: blur(3px);
-        padding: 20px; overflow: auto;
-      }
-      .overlay.open { display: block; }
-      .overlay-inner { max-width: 820px; margin: 0 auto; position: relative; }
-      .overlay-bar {
-        display: flex; align-items: center; gap: 12px; color: #fff; padding: 6px 2px 12px; font-size: 13px;
-      }
-      .overlay-bar strong { font-weight: 700; }
-      .overlay-bar button {
-        margin-left: auto; background: rgba(255, 255, 255, 0.14); color: #fff; border: 1px solid rgba(255, 255, 255, 0.3);
-        border-radius: 9px; height: 32px; padding: 0 13px; font-size: 12.5px; font-weight: 600; cursor: pointer;
-      }
-      .overlay-bar button:hover { background: rgba(255, 255, 255, 0.24); }
-      #ekyc { border-radius: var(--radius); overflow: hidden; background: #fff; }
+      .app-cards { display: grid; grid-template-columns: repeat(3, 1fr); gap: 18px; }
+      @media (max-width: 860px) { .app-cards { grid-template-columns: 1fr; } }
+      .app-cards-4 { display: grid; grid-template-columns: repeat(4, 1fr); gap: 16px; }
+      @media (max-width: 980px) { .app-cards-4 { grid-template-columns: repeat(2, 1fr); } }
+      @media (max-width: 560px) { .app-cards-4 { grid-template-columns: 1fr; } }
 
-      footer { border-top: 1px solid var(--line); padding: 22px 0; color: var(--muted); font-size: 13px; }
-      footer .wrap { display: flex; gap: 14px; flex-wrap: wrap; align-items: center; }
-      footer a { color: var(--brand); }
+      .app-card {
+        background: #fff; border: 1px solid var(--app-line); border-radius: var(--app-r);
+        padding: 22px; box-shadow: var(--app-shadow);
+      }
+      .app-card h3 { margin: 14px 0 6px; font-size: 16.5px; letter-spacing: -0.2px; }
+      .app-card p { margin: 0; color: var(--app-ink-2); font-size: 14.5px; }
+      .app-step-n {
+        width: 36px; height: 36px; border-radius: 11px; display: grid; place-items: center;
+        background: var(--app-brand-soft); color: var(--app-brand); font-weight: 800; font-size: 14px;
+      }
+      .app-icon {
+        width: 40px; height: 40px; border-radius: 12px; display: grid; place-items: center;
+        background: var(--app-brand-soft); color: var(--app-brand);
+      }
+
+      /* security strip */
+      .app-strip {
+        display: grid; grid-template-columns: 1.1fr 1fr; gap: 40px; align-items: center;
+        background: linear-gradient(140deg, #0f172a, #1e293b); color: #e2e8f0;
+        border-radius: 22px; padding: 36px; box-shadow: var(--app-shadow-lg);
+      }
+      @media (max-width: 860px) { .app-strip { grid-template-columns: 1fr; gap: 24px; padding: 26px; } }
+      .app-strip h2 { color: #fff; font-size: clamp(22px, 3vw, 28px); letter-spacing: -0.6px; margin: 0 0 10px; }
+      .app-strip p { margin: 0; color: #cbd5e1; font-size: 15px; }
+      .app-strip-list { display: grid; gap: 12px; }
+      .app-strip-item { display: flex; gap: 11px; align-items: flex-start; font-size: 14.5px; }
+      .app-strip-item svg { color: #6ee7b7; flex: none; margin-top: 2px; }
+
+      /* faq */
+      .app-faq { display: grid; gap: 10px; max-width: 820px; }
+      .app-faq details {
+        border: 1px solid var(--app-line); border-radius: 13px; background: #fff; padding: 2px 18px;
+      }
+      .app-faq summary {
+        list-style: none; cursor: pointer; padding: 15px 0; font-weight: 650; font-size: 15.5px;
+        display: flex; align-items: center; gap: 12px;
+      }
+      .app-faq summary::-webkit-details-marker { display: none; }
+      .app-faq summary::after { content: "+"; margin-left: auto; color: var(--app-ink-3); font-size: 19px; }
+      .app-faq details[open] summary::after { content: "–"; }
+      .app-faq p { margin: 0 0 16px; color: var(--app-ink-2); font-size: 14.5px; }
+
+      /* result */
+      .app-result { display: none; }
+      .app-result.is-visible { display: block; }
+      .app-result-card {
+        border: 1px solid var(--app-line); border-radius: 20px; background: #fff;
+        padding: 28px; box-shadow: var(--app-shadow-lg);
+      }
+      .app-badge {
+        display: inline-flex; align-items: center; gap: 7px; padding: 6px 13px; border-radius: 99px;
+        font: 700 12.5px/1 inherit; background: var(--app-ok-soft); color: var(--app-ok);
+      }
+      .app-badge.is-bad { background: var(--app-bad-soft); color: var(--app-bad); }
+      .app-result-card h2 { margin: 14px 0 6px; font-size: 24px; letter-spacing: -0.5px; }
+      .app-result-card > p { margin: 0 0 22px; color: var(--app-ink-2); }
+      .app-fields { display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 12px; }
+      .app-f { border: 1px solid var(--app-line); border-radius: 12px; padding: 12px 14px; background: var(--app-bg-2); }
+      .app-f-k { font-size: 10.5px; font-weight: 700; letter-spacing: 0.07em; text-transform: uppercase; color: var(--app-ink-3); }
+      .app-f-v { font-size: 15px; font-weight: 600; margin-top: 3px; word-break: break-word; }
+
+      /* ── modal ──────────────────────────────────────────────────────────────────────────── */
+      .app-modal {
+        position: fixed; inset: 0; z-index: 60; display: none;
+        background: rgba(8, 14, 26, 0.6); backdrop-filter: blur(4px);
+        padding: 24px 16px; overflow: auto;
+      }
+      .app-modal.is-open { display: block; }
+      .app-modal-inner { max-width: 860px; margin: 0 auto; }
+      .app-modal-bar {
+        display: flex; align-items: center; gap: 12px; padding: 0 4px 14px; color: #fff;
+      }
+      .app-modal-logo {
+        width: 30px; height: 30px; border-radius: 9px; display: grid; place-items: center;
+        background: rgba(255, 255, 255, 0.16); font: 800 12px/1 inherit; color: #fff;
+      }
+      .app-modal-title { font-weight: 700; font-size: 14.5px; }
+      .app-modal-sub { font-size: 12.5px; color: rgba(255, 255, 255, 0.72); }
+      .app-modal-close {
+        margin-left: auto; height: 36px; padding: 0 14px; border-radius: 10px; cursor: pointer;
+        background: rgba(255, 255, 255, 0.14); border: 1px solid rgba(255, 255, 255, 0.28); color: #fff;
+        font: 600 13px/1 inherit;
+      }
+      .app-modal-close:hover { background: rgba(255, 255, 255, 0.24); }
+      #ekyc { border-radius: 18px; overflow: hidden; background: #fff; box-shadow: var(--app-shadow-lg); }
+
+      /* ── footer ─────────────────────────────────────────────────────────────────────────── */
+      .app-footer { border-top: 1px solid var(--app-line); padding: 34px 0; background: var(--app-bg-2); }
+      .app-footer-inner { display: flex; flex-wrap: wrap; gap: 16px; align-items: center; font-size: 13.5px; color: var(--app-ink-3); }
+      .app-footer a { color: var(--app-brand); text-decoration: none; }
+      .app-footer a:hover { text-decoration: underline; }
+      .app-footer-links { margin-left: auto; display: flex; gap: 18px; flex-wrap: wrap; }
     </style>
   </head>
   <body>
-    <header>
-      <div class="wrap">
-        <div class="logo"><span class="mark">NB</span> Northbank</div>
-        <nav>
-          <a href="#">Accounts</a><a href="#">Cards</a><a href="#">Loans</a><a href="#">Support</a>
+    <header class="app-header">
+      <div class="app-wrap app-header-inner">
+        <div class="app-logo"><span class="app-logo-mark">NB</span> Northbank</div>
+        <nav class="app-nav">
+          <a href="#how">How it works</a>
+          <a href="#why">Why Northbank</a>
+          <a href="#security">Security</a>
+          <a href="#faq">FAQ</a>
         </nav>
+        <div class="app-header-actions">
+          <a class="app-btn app-btn-quiet app-btn-sm" href="/demo.html">Developer sandbox</a>
+          <button class="app-btn app-btn-primary app-btn-sm" data-start>Open an account</button>
+        </div>
       </div>
     </header>
 
-    <main class="wrap">
-      <section class="hero">
-        <div>
-          <span class="eyebrow">Account opening</span>
-          <h1>Open your account with your NID — in about two minutes.</h1>
-          <p class="lede">
-            Scan your National ID card and take a short selfie. Your card is read on your own device,
-            so the photograph never leaves it until you confirm.
-          </p>
+    <main>
+      <!-- hero -->
+      <section class="app-hero">
+        <div class="app-wrap app-hero-grid">
+          <div>
+            <span class="app-eyebrow">
+              <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="M12 2 4 6v6c0 5 3.4 9.4 8 10 4.6-.6 8-5 8-10V6z"/></svg>
+              Account opening
+            </span>
+            <h1 class="app-h1">Open your account with your <em>NID</em> — in about two minutes.</h1>
+            <p class="app-lede">
+              Scan your National ID card and take a short selfie. The card is read on your own
+              device, so the photograph never leaves it until you confirm the details.
+            </p>
 
-          <button class="cta" id="startBtn">
-            <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"
-                 stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-              <rect x="2" y="5" width="20" height="14" rx="2" /><circle cx="8" cy="12" r="2.4" />
-              <path d="M14 10h4M14 14h4" />
-            </svg>
-            Verify my identity
-          </button>
-          <div class="cta-note" id="ctaNote">Takes about two minutes. You will need your NID card.</div>
-
-          <div class="assurances">
-            <span><i class="dot"></i> Read on your device</span>
-            <span><i class="dot"></i> Encrypted end to end</span>
-            <span><i class="dot"></i> No card data stored in this page</span>
-          </div>
-        </div>
-
-        <div class="panel">
-          <div class="steps">
-            <div class="step">
-              <span class="n">1</span>
-              <div><h3>Scan your NID</h3><p>Front and back. Camera or an existing photograph.</p></div>
+            <div class="app-cta-row">
+              <button class="app-btn app-btn-primary" id="startBtn" data-start>
+                <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><rect x="2" y="5" width="20" height="14" rx="2.5"/><circle cx="8.5" cy="12" r="2.4"/><path d="M14 10h4M14 14h4"/></svg>
+                Verify my identity
+              </button>
+              <a class="app-btn app-btn-quiet" href="#how">See how it works</a>
             </div>
-            <div class="step">
-              <span class="n">2</span>
-              <div><h3>Check the details</h3><p>We fill the form from the card — you confirm it is right.</p></div>
-            </div>
-            <div class="step">
-              <span class="n">3</span>
-              <div><h3>Take a selfie</h3><p>A few short prompts prove you are really there.</p></div>
+            <div class="app-cta-note" id="ctaNote">No app to install. Works in this browser.</div>
+
+            <div class="app-trust">
+              <span><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="M20 6 9 17l-5-5"/></svg> Card read on your device</span>
+              <span><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="M20 6 9 17l-5-5"/></svg> Encrypted end to end</span>
+              <span><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="M20 6 9 17l-5-5"/></svg> Takes about 2 minutes</span>
             </div>
           </div>
-          <div class="foot">Your documents are processed under our privacy policy.</div>
+
+          <!-- a still of what the customer will see -->
+          <div class="app-device" aria-hidden="true">
+            <div class="app-device-screen">
+              <div class="app-device-bar"><i></i><i></i><i></i><b>Identity verification</b></div>
+              <div class="app-device-body">
+                <div class="app-mock-card">
+                  <div class="app-mock-head">
+                    <span class="app-mock-dot">
+                      <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><rect x="2" y="5" width="20" height="14" rx="2.5"/><circle cx="8.5" cy="12" r="2.4"/><path d="M14 10h4M14 14h4"/></svg>
+                    </span>
+                    <div>
+                      <div class="app-mock-title">Front side</div>
+                      <div class="app-mock-sub">Photo, name and NID number</div>
+                    </div>
+                    <span class="app-mock-chip" style="margin-left: auto">Added</span>
+                  </div>
+                  <div class="app-mock-line app-w70"></div>
+                  <div class="app-mock-line app-w45"></div>
+                </div>
+
+                <div class="app-mock-card">
+                  <div class="app-mock-head">
+                    <span class="app-mock-dot">
+                      <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 7V5a1 1 0 0 1 1-1h2M17 4h2a1 1 0 0 1 1 1v2M20 17v2a1 1 0 0 1-1 1h-2M7 20H5a1 1 0 0 1-1-1v-2"/><circle cx="12" cy="12" r="3.2"/></svg>
+                    </span>
+                    <div>
+                      <div class="app-mock-title">Liveness check</div>
+                      <div class="app-mock-sub">Blink · turn left · smile</div>
+                    </div>
+                  </div>
+                  <div class="app-mock-line app-w70"></div>
+                </div>
+
+                <div class="app-mock-btn">Continue</div>
+              </div>
+            </div>
+          </div>
         </div>
       </section>
 
-      <section class="panel" id="result">
-        <span class="badge" id="resultBadge">Verified</span>
-        <h2 id="resultTitle">Thanks — you are verified</h2>
-        <p class="sub" id="resultSub">Your account is being created. We will email you shortly.</p>
-        <div class="fields" id="resultFields"></div>
+      <!-- result lands here after a run -->
+      <section class="app-wrap app-result" id="result" style="padding-bottom: 56px">
+        <div class="app-result-card">
+          <span class="app-badge" id="resultBadge">Verified</span>
+          <h2 id="resultTitle">Thanks — you are verified</h2>
+          <p id="resultSub">Your account is being created. We will email you shortly.</p>
+          <div class="app-fields" id="resultFields"></div>
+          <div class="app-cta-row" style="margin-top: 22px">
+            <button class="app-btn app-btn-quiet app-btn-sm" data-start>Run it again</button>
+          </div>
+        </div>
+      </section>
+
+      <!-- how it works -->
+      <section class="app-section" id="how">
+        <div class="app-wrap">
+          <div class="app-section-head">
+            <p class="app-kicker">How it works</p>
+            <h2 class="app-h2">Three steps, no paperwork</h2>
+            <p>Have your NID card to hand and find a well-lit spot. That is the whole preparation.</p>
+          </div>
+          <div class="app-cards">
+            <article class="app-card">
+              <div class="app-step-n">1</div>
+              <h3>Scan your NID</h3>
+              <p>Front and back, with the camera or a photograph you already have. The card is read on your device.</p>
+            </article>
+            <article class="app-card">
+              <div class="app-step-n">2</div>
+              <h3>Check the details</h3>
+              <p>We fill the form from the card. You confirm the number, date of birth and names are right.</p>
+            </article>
+            <article class="app-card">
+              <div class="app-step-n">3</div>
+              <h3>Take a selfie</h3>
+              <p>A few short prompts — blink, turn, smile — prove a real person is holding the card.</p>
+            </article>
+          </div>
+        </div>
+      </section>
+
+      <!-- why -->
+      <section class="app-section app-section-alt" id="why">
+        <div class="app-wrap">
+          <div class="app-section-head">
+            <p class="app-kicker">Why Northbank</p>
+            <h2 class="app-h2">Built to be quick, and to respect your data</h2>
+          </div>
+          <div class="app-cards-4">
+            <article class="app-card">
+              <div class="app-icon"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg></div>
+              <h3>About two minutes</h3>
+              <p>Most people finish in one sitting, on the phone they already have.</p>
+            </article>
+            <article class="app-card">
+              <div class="app-icon"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="4" width="18" height="16" rx="3"/><path d="M8 2v4M16 2v4M3 10h18"/></svg></div>
+              <h3>No branch visit</h3>
+              <p>Nothing to print, nothing to post, no appointment to book.</p>
+            </article>
+            <article class="app-card">
+              <div class="app-icon"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><rect x="6" y="2" width="12" height="20" rx="3"/><path d="M11 18h2"/></svg></div>
+              <h3>Any modern phone</h3>
+              <p>Runs in the browser. No app to download, no storage to spare.</p>
+            </article>
+            <article class="app-card">
+              <div class="app-icon"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><rect x="4" y="10" width="16" height="11" rx="2.5"/><path d="M8 10V7a4 4 0 0 1 8 0v3"/></svg></div>
+              <h3>Read on your device</h3>
+              <p>Your card is recognised locally. The image is sent only once you confirm.</p>
+            </article>
+          </div>
+        </div>
+      </section>
+
+      <!-- security -->
+      <section class="app-section" id="security">
+        <div class="app-wrap">
+          <div class="app-strip">
+            <div>
+              <h2>Your documents, handled carefully</h2>
+              <p>Verification is a moment of trust. These are the rules we hold ourselves to.</p>
+            </div>
+            <div class="app-strip-list">
+              <div class="app-strip-item">
+                <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="M20 6 9 17l-5-5"/></svg>
+                <span>The card is read on your device — not uploaded to be read.</span>
+              </div>
+              <div class="app-strip-item">
+                <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="M20 6 9 17l-5-5"/></svg>
+                <span>Every transfer is encrypted end to end.</span>
+              </div>
+              <div class="app-strip-item">
+                <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="M20 6 9 17l-5-5"/></svg>
+                <span>You see and confirm every field before anything is submitted.</span>
+              </div>
+              <div class="app-strip-item">
+                <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="M20 6 9 17l-5-5"/></svg>
+                <span>The camera is released the moment the check finishes.</span>
+              </div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- faq -->
+      <section class="app-section app-section-alt" id="faq">
+        <div class="app-wrap">
+          <div class="app-section-head">
+            <p class="app-kicker">FAQ</p>
+            <h2 class="app-h2">Questions people ask</h2>
+          </div>
+          <div class="app-faq">
+            <details open>
+              <summary>What do I need to start?</summary>
+              <p>Your NID card and a device with a camera. If the camera is awkward, you can upload a
+                photograph of the card instead.</p>
+            </details>
+            <details>
+              <summary>Does my card photograph leave my phone?</summary>
+              <p>Not while it is being read. The text is recognised on the device itself. The image is
+                sent only after you have checked the details and pressed submit.</p>
+            </details>
+            <details>
+              <summary>The scan did not read my card properly.</summary>
+              <p>Lay the card flat in even light, keep all four corners in frame and hold steady. Any
+                field that comes out wrong can be corrected by hand before you continue.</p>
+            </details>
+            <details>
+              <summary>Why do I have to blink and smile?</summary>
+              <p>It proves a live person is present rather than a photograph held up to the camera. The
+                prompts change each time for that reason.</p>
+            </details>
+          </div>
+        </div>
+      </section>
+
+      <!-- closing cta -->
+      <section class="app-section">
+        <div class="app-wrap" style="text-align: center">
+          <h2 class="app-h2" style="margin-bottom: 12px">Ready when you are</h2>
+          <p style="color: var(--app-ink-2); margin: 0 auto 24px; max-width: 48ch">
+            Two minutes, your NID card, and the account is open.
+          </p>
+          <button class="app-btn app-btn-primary" data-start>Verify my identity</button>
+        </div>
       </section>
     </main>
 
-    <footer>
-      <div class="wrap">
+    <footer class="app-footer">
+      <div class="app-wrap app-footer-inner">
         <span>© Northbank — a sample page showing the eKYC Web SDK.</span>
-        <a href="/demo.html">Developer sandbox →</a>
+        <span class="app-footer-links">
+          <a href="/demo.html">Developer sandbox</a>
+          <a href="/SDK_INTEGRATION.md">Integration guide</a>
+          <a href="/CONFIG_REFERENCE.md">Config reference</a>
+        </span>
       </div>
     </footer>
 
-    <!-- where the SDK mounts -->
-    <div class="overlay" id="overlay">
-      <div class="overlay-inner">
-        <div class="overlay-bar">
-          <strong>Identity verification</strong>
-          <span>secured by Northbank</span>
-          <button id="cancelBtn" type="button">Cancel</button>
+    <!-- the SDK mounts here -->
+    <div class="app-modal" id="modal" role="dialog" aria-modal="true" aria-label="Identity verification">
+      <div class="app-modal-inner">
+        <div class="app-modal-bar">
+          <span class="app-modal-logo">NB</span>
+          <div>
+            <div class="app-modal-title">Identity verification</div>
+            <div class="app-modal-sub">Secured by Northbank</div>
+          </div>
+          <button class="app-modal-close" id="cancelBtn" type="button">Cancel</button>
         </div>
         <div id="ekyc"></div>
       </div>
@@ -209,54 +522,59 @@
 
     <script src="/ekyc-sdk.js"></script>
     <script>
-      // ── everything this page needs to know about the SDK ───────────────────────────────────
       var BRAND = '#1e40af';
-      var overlay = document.getElementById('overlay');
-      var startBtn = document.getElementById('startBtn');
+      var modal = document.getElementById('modal');
       var ekycSdk = null;
+      var lastFocus = null;
 
       if (!window.EkycSdk) {
-        startBtn.disabled = true;
+        document.querySelectorAll('[data-start]').forEach(function (b) { b.disabled = true; });
         document.getElementById('ctaNote').textContent =
           'ekyc-sdk.js was not found — build it with: npm run build:sdk';
       }
 
-      function openOverlay() {
-        overlay.classList.add('open');
+      function openModal() {
+        lastFocus = document.activeElement;
+        modal.classList.add('is-open');
         document.body.style.overflow = 'hidden';
+        document.getElementById('cancelBtn').focus();
       }
-      function closeOverlay() {
-        overlay.classList.remove('open');
+
+      function closeModal() {
+        modal.classList.remove('is-open');
         document.body.style.overflow = '';
         if (ekycSdk) ekycSdk.close(); // releases the camera and the OCR model
+        if (lastFocus && lastFocus.focus) lastFocus.focus();
       }
 
       function showResult(ok, title, subtitle, fields) {
         var panel = document.getElementById('result');
         var badge = document.getElementById('resultBadge');
         badge.textContent = ok ? 'Verified' : 'Not completed';
-        badge.className = 'badge' + (ok ? '' : ' bad');
+        badge.className = 'app-badge' + (ok ? '' : ' is-bad');
         document.getElementById('resultTitle').textContent = title;
         document.getElementById('resultSub').textContent = subtitle;
         document.getElementById('resultFields').innerHTML = Object.keys(fields)
           .filter(function (key) { return fields[key]; })
           .map(function (key) {
-            return '<div class="f"><div class="k">' + key + '</div><div class="v">' + fields[key] + '</div></div>';
+            return '<div class="app-f"><div class="app-f-k">' + key + '</div>' +
+                   '<div class="app-f-v">' + String(fields[key]).replace(/</g, '&lt;') + '</div></div>';
           })
           .join('');
-        panel.classList.add('show');
+        panel.classList.add('is-visible');
         panel.scrollIntoView({ behavior: 'smooth', block: 'center' });
       }
 
-      startBtn.onclick = function () {
-        openOverlay();
+      function start() {
+        openModal();
 
-        // One call. The flow, fields and copy come from sdk-config.json; the theme here just makes
+        // One call. The flow, fields and copy come from sdk-config.json; the theme here only makes
         // the SDK match this page.
         ekycSdk = EkycSdk.init({
           container: '#ekyc',
           configUrl: '/sdk-config.json',
-          // apiKey: '<token your backend fetched>',   // production: pass the token from Step 3
+          // apiKey: '<token your backend fetched>',       // production: Step 3 of the flow
+          // clientId: '…', clientSecret: '…',             // or partner credentials
           branding: { logo_text: 'NB', app_name: 'Northbank', footer_text: 'Secured by Northbank' },
           theme: {
             mode: 'light',
@@ -270,35 +588,37 @@
         ekycSdk.startVerification({
           trx_id: 'web-' + Date.now(),
           onVerificationSuccess: function (result) {
-            closeOverlay();
-            showResult(true, 'Thanks — you are verified', 'Your account is being created. We will email you shortly.', {
-              Name: result.name,
-              NID: result.nid,
-              'Date of birth': result.dob,
-              Reference: result.trx_id
-            });
+            closeModal();
+            showResult(true, 'Thanks — you are verified',
+              'Your account is being created. We will email you shortly.', {
+                Name: result.name,
+                NID: result.nid,
+                'Date of birth': result.dob,
+                Reference: result.trx_id
+              });
           },
           onVerificationFailed: function (error) {
-            closeOverlay();
-            showResult(false, 'We could not verify you', error.reason || 'Please try again, or contact support.', {
-              Reason: error.reason,
-              Code: error.errorCode,
-              Reference: error.trx_id
-            });
+            closeModal();
+            showResult(false, 'We could not verify you',
+              error.reason || 'Please try again, or contact support.', {
+                Reason: error.reason, Code: error.errorCode, Reference: error.trx_id
+              });
           },
           onError: function (error) {
-            closeOverlay();
-            showResult(false, 'Verification stopped', error.message || 'Something interrupted the check.', {
-              Reason: error.message,
-              Code: error.errorCode
-            });
+            closeModal();
+            showResult(false, 'Verification stopped',
+              error.message || 'Something interrupted the check.', {
+                Reason: error.message, Code: error.errorCode
+              });
           }
         }).catch(function () { /* the callbacks above already reported it */ });
-      };
+      }
 
-      document.getElementById('cancelBtn').onclick = closeOverlay;
+      document.querySelectorAll('[data-start]').forEach(function (button) { button.onclick = start; });
+      document.getElementById('cancelBtn').onclick = closeModal;
+      modal.addEventListener('mousedown', function (event) { if (event.target === modal) closeModal(); });
       document.addEventListener('keydown', function (event) {
-        if (event.key === 'Escape' && overlay.classList.contains('open')) closeOverlay();
+        if (event.key === 'Escape' && modal.classList.contains('is-open')) closeModal();
       });
     </script>
   </body>

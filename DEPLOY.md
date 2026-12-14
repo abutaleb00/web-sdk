@@ -6,7 +6,7 @@ The folder is a static site plus one serverless function. Nothing to build, no f
 
 ```bash
 npm i -g vercel        # once
-cd vercel-demo
+cd web-sdk
 vercel                 # preview URL
 vercel --prod          # production URL
 ```
