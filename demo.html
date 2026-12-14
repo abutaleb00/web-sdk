@@ -205,7 +205,9 @@
                 <label class="sb-field"><span class="sb-label">NID</span>
                   <input class="sb-input" type="text" id="nid" placeholder="3840191614610" /></label>
                 <label class="sb-field"><span class="sb-label">Date of birth</span>
-                  <input class="sb-input" type="text" id="dob" placeholder="14/01/1967" /></label>
+                  <!-- A picker, not free text: typed dates are ambiguous (is 12-07 July or
+                       December?) and the API only accepts one reading. -->
+                  <input class="sb-input" type="date" id="dob" /></label>
               </div>
               <label class="sb-field"><span class="sb-label">Name (English)</span>
                 <input class="sb-input" type="text" id="name" placeholder="KAZI JABBAR SHIL" /></label>
@@ -658,7 +660,9 @@
           onScanned: function (card) {
             show('onScanned — card.fields', card.fields);
             $('nid').value = card.fields.doc_id;
-            $('dob').value = card.fields.dob;
+            // card.fields.dob is dd/mm/yyyy for the host to display; a date input takes
+            // yyyy-mm-dd only and silently clears anything else.
+            $('dob').value = EkycSdk.toIsoDate(card.fields.dob);
             $('name').value = card.fields.name_en;
           },
           onError: function (error) { show('onError', error); }
