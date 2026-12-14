@@ -5,259 +5,361 @@
     <meta name="viewport" content="width=device-width, initial-scale=1" />
     <title>eKYC Web SDK — integration sandbox</title>
     <style>
+      /*
+        Every class here is prefixed sb- and every colour is a --sb- token.
+        The SDK bundle injects its own global stylesheet (.card, .input-field, .btn-primary, …)
+        and its own --ekyc-* variables; without the prefix those rules reach into this page and,
+        for instance, paint these labels in the SDK's near-black text colour on a dark panel.
+      */
       :root {
-        --page: #0b1220;
-        --panel: #121b2e;
-        --panel-2: #18233a;
-        --line: #26324c;
-        --ink: #e8eef8;
-        --ink-dim: #93a4bd;
-        --accent: #6ea8fe;
-        --ok: #34d399;
-        --warn: #fbbf24;
-        --bad: #f87171;
-        --radius: 12px;
+        --sb-bg: #0b1220;
+        --sb-panel: #111a2c;
+        --sb-panel-2: #16203a;
+        --sb-line: #253149;
+        --sb-line-soft: #1b2437;
+        --sb-ink: #e9eefb;
+        --sb-ink-dim: #93a3c0;
+        --sb-ink-faint: #64748b;
+        --sb-accent: #6ea8fe;
+        --sb-accent-2: #a78bfa;
+        --sb-ok: #34d399;
+        --sb-warn: #fbbf24;
+        --sb-bad: #f87171;
+        --sb-radius: 14px;
       }
-      * { box-sizing: border-box; }
+      *, *::before, *::after { box-sizing: border-box; }
+      html, body { margin: 0; }
       body {
-        margin: 0;
-        background: var(--page);
-        color: var(--ink);
-        font: 14px/1.5 system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+        background:
+          radial-gradient(1100px 500px at 15% -10%, rgba(110, 168, 254, 0.1), transparent 60%),
+          radial-gradient(900px 460px at 100% 0%, rgba(167, 139, 250, 0.09), transparent 55%),
+          var(--sb-bg);
+        color: var(--sb-ink);
+        font: 14px/1.55 system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+        -webkit-font-smoothing: antialiased;
+        min-height: 100vh;
       }
-      a { color: var(--accent); }
-      code, pre, textarea { font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace; }
+      .sb-shell { max-width: 1480px; margin: 0 auto; padding: 0 18px 32px; }
 
-      header.top {
+      /* ── header ─────────────────────────────────────────────────────────────────────────── */
+      .sb-top {
+        position: sticky; top: 0; z-index: 30;
         display: flex; align-items: center; gap: 14px; flex-wrap: wrap;
-        padding: 14px 20px; border-bottom: 1px solid var(--line); background: var(--panel);
+        padding: 12px 18px; margin: 0 -18px 18px;
+        background: rgba(11, 18, 32, 0.86); backdrop-filter: blur(10px);
+        border-bottom: 1px solid var(--sb-line);
       }
-      .brand { display: flex; align-items: center; gap: 10px; font-weight: 800; letter-spacing: -0.2px; }
-      .brand .mark {
-        width: 30px; height: 30px; border-radius: 9px; display: grid; place-items: center;
-        background: linear-gradient(135deg, #2563eb, #7c3aed); font-size: 13px;
+      .sb-brand { display: flex; align-items: center; gap: 10px; font-weight: 800; letter-spacing: -0.2px; }
+      .sb-brand .sb-mark {
+        width: 30px; height: 30px; border-radius: 9px; display: grid; place-items: center; font-size: 12px;
+        background: linear-gradient(135deg, #2563eb, #7c3aed); color: #fff;
       }
-      .top .sub { color: var(--ink-dim); font-size: 12px; }
-      .top .spacer { flex: 1; }
-      .pill { font-size: 11px; padding: 4px 9px; border-radius: 99px; border: 1px solid var(--line); color: var(--ink-dim); }
-      .pill.ok { color: var(--ok); border-color: rgba(52, 211, 153, 0.35); }
-      .pill.bad { color: var(--bad); border-color: rgba(248, 113, 113, 0.35); }
-
-      .layout { display: grid; grid-template-columns: minmax(320px, 420px) 1fr; gap: 16px; padding: 16px; align-items: start; }
-      @media (max-width: 980px) { .layout { grid-template-columns: 1fr; } }
-
-      .card { background: var(--panel); border: 1px solid var(--line); border-radius: var(--radius); overflow: hidden; }
-      .card > h2 {
-        margin: 0; padding: 11px 14px; font-size: 12px; text-transform: uppercase; letter-spacing: 0.08em;
-        color: var(--ink-dim); border-bottom: 1px solid var(--line); background: var(--panel-2);
-        display: flex; align-items: center; gap: 8px;
+      .sb-tag { color: var(--sb-ink-dim); font-size: 12px; }
+      .sb-tag code { color: var(--sb-accent); }
+      .sb-spacer { flex: 1 1 auto; }
+      .sb-pill {
+        font-size: 11px; font-weight: 600; padding: 5px 10px; border-radius: 99px;
+        border: 1px solid var(--sb-line); color: var(--sb-ink-dim); white-space: nowrap;
       }
-      .card > h2 .hint { text-transform: none; letter-spacing: 0; font-weight: 400; margin-left: auto; font-size: 11px; }
-      .card .body { padding: 14px; display: grid; gap: 12px; }
+      .sb-pill.is-ok { color: var(--sb-ok); border-color: rgba(52, 211, 153, 0.4); background: rgba(52, 211, 153, 0.08); }
+      .sb-pill.is-bad { color: var(--sb-bad); border-color: rgba(248, 113, 113, 0.4); background: rgba(248, 113, 113, 0.08); }
 
-      label.field { display: grid; gap: 5px; font-size: 12px; color: var(--ink-dim); }
-      input[type="text"], input[type="url"], select, textarea {
-        width: 100%; padding: 8px 10px; border-radius: 9px; border: 1px solid var(--line);
-        background: #0e1626; color: var(--ink); font-size: 13px;
+      /* ── layout ─────────────────────────────────────────────────────────────────────────── */
+      .sb-grid { display: grid; grid-template-columns: minmax(340px, 430px) minmax(0, 1fr); gap: 18px; align-items: start; }
+      @media (max-width: 1040px) { .sb-grid { grid-template-columns: 1fr; } }
+      .sb-col { display: grid; gap: 14px; min-width: 0; }
+      .sb-col-right { position: sticky; top: 74px; }
+      @media (max-width: 1040px) { .sb-col-right { position: static; } }
+
+      /* ── panels ─────────────────────────────────────────────────────────────────────────── */
+      .sb-panel {
+        background: var(--sb-panel); border: 1px solid var(--sb-line); border-radius: var(--sb-radius);
+        overflow: hidden;
       }
-      input:focus, select:focus, textarea:focus { outline: 2px solid rgba(110, 168, 254, 0.35); outline-offset: 0; }
-      textarea { min-height: 260px; resize: vertical; line-height: 1.45; font-size: 12px; white-space: pre; }
-
-      .row { display: flex; flex-wrap: wrap; gap: 8px; }
-      .row.cols2 { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
-      .row.cols3 { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; }
-
-      button {
-        padding: 8px 13px; border-radius: 9px; border: 1px solid var(--line); background: var(--panel-2);
-        color: var(--ink); font-size: 12px; font-weight: 600; cursor: pointer;
+      .sb-panel > summary, .sb-panel > .sb-head {
+        list-style: none; cursor: pointer;
+        display: flex; align-items: center; gap: 10px; padding: 12px 14px;
+        background: var(--sb-panel-2); border-bottom: 1px solid var(--sb-line);
+        font-size: 12px; font-weight: 700; text-transform: uppercase; letter-spacing: 0.07em;
+        color: var(--sb-ink);
       }
-      button:hover { border-color: var(--accent); }
-      button.primary { background: linear-gradient(135deg, #2563eb, #4f46e5); border-color: transparent; }
-      button.ghost { background: transparent; }
-      button:disabled { opacity: 0.5; cursor: not-allowed; }
+      .sb-panel > summary::-webkit-details-marker { display: none; }
+      .sb-panel > summary::after {
+        content: "▾"; margin-left: auto; color: var(--sb-ink-faint); font-size: 12px; transition: transform 0.15s;
+      }
+      .sb-panel[open] > summary::after { transform: rotate(180deg); }
+      .sb-panel .sb-sub {
+        margin-left: auto; text-transform: none; letter-spacing: 0; font-weight: 500;
+        font-size: 11px; color: var(--sb-ink-faint);
+      }
+      .sb-panel > summary .sb-sub { margin-left: 0; margin-right: auto; }
+      .sb-body { padding: 14px; display: grid; gap: 12px; }
 
-      .toggle { display: flex; align-items: center; gap: 8px; font-size: 12.5px; padding: 7px 9px;
-        border: 1px solid var(--line); border-radius: 9px; background: #0e1626; cursor: pointer; }
-      .toggle input { accent-color: var(--accent); }
+      /* ── form controls ──────────────────────────────────────────────────────────────────── */
+      .sb-field { display: grid; gap: 5px; min-width: 0; }
+      .sb-label { font-size: 11px; font-weight: 600; color: var(--sb-ink-dim); }
+      .sb-input, .sb-select, .sb-textarea {
+        width: 100%; padding: 9px 11px; border-radius: 10px;
+        border: 1px solid var(--sb-line); background: #0d1526; color: var(--sb-ink);
+        font-size: 13px; font-family: inherit;
+      }
+      .sb-input::placeholder { color: var(--sb-ink-faint); }
+      .sb-input:focus, .sb-select:focus, .sb-textarea:focus {
+        outline: none; border-color: var(--sb-accent); box-shadow: 0 0 0 3px rgba(110, 168, 254, 0.18);
+      }
+      .sb-textarea {
+        min-height: 300px; resize: vertical; white-space: pre; overflow-x: auto;
+        font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace; font-size: 12px; line-height: 1.5;
+      }
+      .sb-row { display: flex; flex-wrap: wrap; gap: 8px; }
+      .sb-cols2 { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+      @media (max-width: 420px) { .sb-cols2 { grid-template-columns: 1fr; } }
 
-      .swatches { display: grid; grid-template-columns: repeat(auto-fill, minmax(118px, 1fr)); gap: 9px; }
-      .swatch { display: grid; gap: 5px; font-size: 11px; color: var(--ink-dim); }
-      .swatch input[type="color"] {
-        width: 100%; height: 30px; padding: 0; border: 1px solid var(--line); border-radius: 8px; background: none; cursor: pointer;
+      .sb-btn {
+        display: inline-flex; align-items: center; justify-content: center; gap: 7px;
+        height: 36px; padding: 0 14px; border-radius: 10px; cursor: pointer;
+        border: 1px solid var(--sb-line); background: var(--sb-panel-2); color: var(--sb-ink);
+        font: 600 12.5px/1 inherit; white-space: nowrap; transition: border-color 0.15s, background 0.15s;
+      }
+      .sb-btn:hover { border-color: var(--sb-accent); }
+      .sb-btn:disabled { opacity: 0.45; cursor: not-allowed; }
+      .sb-btn-primary { background: linear-gradient(135deg, #2563eb, #4f46e5); border-color: transparent; color: #fff; }
+      .sb-btn-ghost { background: transparent; }
+      .sb-btn-sm { height: 30px; padding: 0 10px; font-size: 11.5px; }
+
+      /* checkbox rows — the text has its own colour so nothing can grey it out */
+      .sb-check {
+        display: flex; align-items: center; gap: 9px; min-width: 0;
+        padding: 9px 11px; border: 1px solid var(--sb-line); border-radius: 10px;
+        background: #0d1526; cursor: pointer; font-size: 12.5px; color: var(--sb-ink);
+      }
+      .sb-check:hover { border-color: var(--sb-line-soft); background: #101a2e; }
+      .sb-check input { accent-color: var(--sb-accent); width: 15px; height: 15px; flex: none; margin: 0; }
+      .sb-check span { color: var(--sb-ink); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+      .sb-check small { color: var(--sb-ink-faint); font-size: 11px; }
+
+      /* colour swatches */
+      .sb-swatches { display: grid; grid-template-columns: repeat(auto-fill, minmax(124px, 1fr)); gap: 10px; }
+      .sb-swatch { display: grid; gap: 5px; }
+      .sb-swatch span { font-size: 11px; color: var(--sb-ink-dim); }
+      .sb-swatch input {
+        width: 100%; height: 32px; padding: 2px; cursor: pointer;
+        border: 1px solid var(--sb-line); border-radius: 9px; background: #0d1526;
       }
 
-      .steps { display: grid; gap: 7px; }
-      .step { display: flex; align-items: center; gap: 9px; padding: 7px 9px; border: 1px solid var(--line);
-        border-radius: 9px; background: #0e1626; font-size: 12.5px; }
-      .step .grab { color: var(--ink-dim); cursor: grab; }
-      .step input[type="number"] { width: 72px; padding: 4px 6px; border-radius: 7px; border: 1px solid var(--line);
-        background: var(--panel); color: var(--ink); font-size: 12px; }
+      /* liveness rows */
+      .sb-step { display: flex; align-items: center; gap: 10px; padding: 8px 11px;
+        border: 1px solid var(--sb-line); border-radius: 10px; background: #0d1526; }
+      .sb-step input[type="checkbox"] { accent-color: var(--sb-accent); width: 15px; height: 15px; flex: none; }
+      .sb-step .sb-step-name { flex: 1 1 auto; font-size: 12.5px; color: var(--sb-ink); }
+      .sb-step .sb-step-thr {
+        width: 84px; flex: none; padding: 5px 8px; border-radius: 8px;
+        border: 1px solid var(--sb-line); background: var(--sb-panel); color: var(--sb-ink); font-size: 12px;
+      }
 
-      #stage { min-height: 620px; border-radius: var(--radius); border: 1px solid var(--line); overflow: hidden; background: #fff; }
-      .stage-empty { height: 620px; display: grid; place-items: center; text-align: center; color: var(--ink-dim);
-        background: var(--panel); gap: 10px; padding: 24px; }
-      .stage-empty h3 { margin: 0; color: var(--ink); font-size: 17px; }
+      /* ── stage ──────────────────────────────────────────────────────────────────────────── */
+      .sb-stage-wrap { border-radius: var(--sb-radius); border: 1px solid var(--sb-line); overflow: hidden; background: var(--sb-panel); }
+      .sb-stage-bar {
+        display: flex; align-items: center; gap: 10px; padding: 10px 14px;
+        border-bottom: 1px solid var(--sb-line); background: var(--sb-panel-2);
+        font-size: 12px; font-weight: 700; text-transform: uppercase; letter-spacing: 0.07em;
+      }
+      #stage { min-height: 640px; background: #fff; }
+      .sb-stage-empty {
+        min-height: 640px; display: grid; place-content: center; justify-items: center; gap: 12px;
+        text-align: center; padding: 32px; background: var(--sb-panel); color: var(--sb-ink-dim);
+      }
+      .sb-stage-empty h3 { margin: 0; font-size: 18px; color: var(--sb-ink); }
+      .sb-stage-empty p { margin: 0; max-width: 46ch; font-size: 13px; }
 
-      pre.out { margin: 0; padding: 12px 14px; background: #0a0f1c; color: #cfe0ff; font-size: 11.5px;
-        max-height: 260px; overflow: auto; white-space: pre-wrap; word-break: break-word; }
-      .status { font-size: 12px; color: var(--ink-dim); }
-      .status.err { color: var(--bad); }
-      .status.ok { color: var(--ok); }
-      .muted { color: var(--ink-dim); font-size: 11.5px; }
-      details summary { cursor: pointer; font-size: 12px; color: var(--ink-dim); }
+      .sb-out {
+        margin: 0; padding: 13px 14px; background: #080d18; color: #cfe0ff;
+        font: 11.5px/1.6 ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+        max-height: 300px; overflow: auto; white-space: pre-wrap; word-break: break-word;
+      }
+      .sb-note { font-size: 12px; color: var(--sb-ink-dim); }
+      .sb-note.is-err { color: var(--sb-bad); }
+      .sb-note.is-ok { color: var(--sb-ok); }
+      .sb-hint { font-size: 11.5px; color: var(--sb-ink-faint); }
+      .sb-divider { height: 1px; background: var(--sb-line); margin: 2px 0; }
     </style>
   </head>
   <body>
-    <header class="top">
-      <div class="brand"><span class="mark">eK</span> eKYC Web SDK</div>
-      <span class="sub">integration sandbox — plain JavaScript, one global: <code>EkycSdk</code></span>
-      <span class="spacer"></span>
-      <span class="pill" id="sdkStatus">loading…</span>
-      <span class="pill" id="configStatus">config —</span>
-    </header>
+    <div class="sb-shell">
+      <header class="sb-top">
+        <div class="sb-brand"><span class="sb-mark">eK</span> eKYC Web SDK</div>
+        <span class="sb-tag">integration sandbox — plain JavaScript, one global: <code>EkycSdk</code></span>
+        <span class="sb-spacer"></span>
+        <a class="sb-pill" href="/verify.html">sample page →</a>
+        <span class="sb-pill" id="sdkStatus">loading…</span>
+        <span class="sb-pill" id="configStatus">config —</span>
+      </header>
 
-    <div class="layout">
-      <!-- ─────────── left: the config playground ─────────── -->
-      <div style="display: grid; gap: 16px">
-        <section class="card">
-          <h2>Run<span class="hint">what the host app calls</span></h2>
-          <div class="body">
-            <div class="row cols2">
-              <label class="field">NID<input type="text" id="nid" placeholder="3840191614610" /></label>
-              <label class="field">Date of birth<input type="text" id="dob" placeholder="14/01/1967" /></label>
+      <div class="sb-grid">
+        <!-- ─────────────── left: controls ─────────────── -->
+        <div class="sb-col">
+          <details class="sb-panel" open>
+            <summary>Run <span class="sb-sub">what the host app calls</span></summary>
+            <div class="sb-body">
+              <div class="sb-cols2">
+                <label class="sb-field"><span class="sb-label">NID</span>
+                  <input class="sb-input" type="text" id="nid" placeholder="3840191614610" /></label>
+                <label class="sb-field"><span class="sb-label">Date of birth</span>
+                  <input class="sb-input" type="text" id="dob" placeholder="14/01/1967" /></label>
+              </div>
+              <label class="sb-field"><span class="sb-label">Name (English)</span>
+                <input class="sb-input" type="text" id="name" placeholder="KAZI JABBAR SHIL" /></label>
+              <div class="sb-row">
+                <button class="sb-btn sb-btn-primary" id="btnStart">startVerification()</button>
+                <button class="sb-btn" id="btnScan">scanNid()</button>
+                <button class="sb-btn sb-btn-ghost" id="btnClose">close()</button>
+              </div>
+              <div class="sb-row" id="sampleRow" hidden>
+                <span class="sb-hint" style="width: 100%">Sample cards — open the scanner first, then pick one:</span>
+                <button class="sb-btn sb-btn-ghost sb-btn-sm" data-sample="old">old card</button>
+                <button class="sb-btn sb-btn-ghost sb-btn-sm" data-sample="smart">smart card</button>
+              </div>
             </div>
-            <label class="field">Name (English)<input type="text" id="name" placeholder="KAZI JABBAR SHIL" /></label>
-            <div class="row">
-              <button class="primary" id="btnStart">startVerification()</button>
-              <button id="btnScan">scanNid()</button>
-              <button class="ghost" id="btnClose">close()</button>
+          </details>
+
+          <details class="sb-panel" open>
+            <summary>Backend &amp; token <span class="sb-sub">baseUrl, credentials, endpoints</span></summary>
+            <div class="sb-body">
+              <label class="sb-field"><span class="sb-label">Base URL</span>
+                <input class="sb-input" type="text" id="baseUrl" placeholder="https://host/identityverify/" /></label>
+
+              <label class="sb-check">
+                <input type="checkbox" id="useProxy" />
+                <span>Route API calls through this origin</span>
+              </label>
+              <div class="sb-hint">Needed while the backend sends no CORS headers for browsers.</div>
+
+              <div class="sb-divider"></div>
+
+              <label class="sb-field"><span class="sb-label">Auth token (Step 3 — from your backend)</span>
+                <input class="sb-input" type="text" id="apiKey" placeholder="paste a token, or use the credentials below" /></label>
+              <div class="sb-cols2">
+                <label class="sb-field"><span class="sb-label">client-id</span>
+                  <input class="sb-input" type="text" id="clientId" placeholder="partner client id" /></label>
+                <label class="sb-field"><span class="sb-label">client-secret</span>
+                  <input class="sb-input" type="password" id="clientSecret" placeholder="partner client secret" /></label>
+              </div>
+              <div class="sb-row">
+                <button class="sb-btn" id="btnToken">Test token</button>
+                <button class="sb-btn sb-btn-ghost" id="btnForgetToken">Forget saved token</button>
+              </div>
+              <div class="sb-note" id="tokenStatus">—</div>
+
+              <div class="sb-divider"></div>
+              <span class="sb-label">Endpoints</span>
+              <div class="sb-cols2" id="apiFields"></div>
             </div>
-            <div class="muted" id="sampleRow" hidden>
-              Sample cards for testing without a real NID:
-              <button class="ghost" data-sample="old">old card</button>
-              <button class="ghost" data-sample="smart">smart card</button>
-              — open the scanner first, then click one.
+          </details>
+
+          <details class="sb-panel" open>
+            <summary>Steps <span class="sb-sub">features</span></summary>
+            <div class="sb-body">
+              <div class="sb-cols2" id="featureToggles"></div>
+              <div class="sb-hint">Turn the scanner and the NID form off to go straight to liveness.</div>
             </div>
-          </div>
-        </section>
+          </details>
 
-        <section class="card">
-          <h2>Backend<span class="hint">baseUrl + endpoints</span></h2>
-          <div class="body">
-            <label class="field">Base URL<input type="url" id="baseUrl" placeholder="https://ekyc.example.com" /></label>
-            <label class="toggle"><input type="checkbox" id="useProxy" /> route API calls through this origin
-              <span class="muted">(dev proxy — needed while the backend sends no CORS headers)</span>
-            </label>
-            <label class="field">Auth token (optional — Step 3 of the flow)
-              <input type="text" id="apiKey" placeholder="leave empty to use the configured client credentials" />
-            </label>
-            <div class="row">
-              <button id="btnToken">Test token</button>
-              <button class="ghost" id="btnForgetToken">Forget saved token</button>
+          <details class="sb-panel">
+            <summary>Colours <span class="sb-sub">theme</span></summary>
+            <div class="sb-body">
+              <label class="sb-field"><span class="sb-label">Mode</span>
+                <select class="sb-select" id="themeMode">
+                  <option value="system">system</option>
+                  <option value="light">light</option>
+                  <option value="dark">dark</option>
+                </select>
+              </label>
+              <div class="sb-swatches" id="swatches"></div>
+              <div class="sb-row">
+                <button class="sb-btn sb-btn-ghost sb-btn-sm" data-preset="default">default blue</button>
+                <button class="sb-btn sb-btn-ghost sb-btn-sm" data-preset="violet">violet</button>
+                <button class="sb-btn sb-btn-ghost sb-btn-sm" data-preset="teal">teal</button>
+                <button class="sb-btn sb-btn-ghost sb-btn-sm" data-preset="sunset">sunset</button>
+              </div>
             </div>
-            <div class="status" id="tokenStatus">—</div>
-            <div class="row cols2" id="apiFields"></div>
-          </div>
-        </section>
+          </details>
 
-        <section class="card">
-          <h2>Steps<span class="hint">features</span></h2>
-          <div class="body">
-            <div class="row cols2" id="featureToggles"></div>
-            <div class="muted">Turn OCR and the NID form off to go straight to liveness.</div>
-          </div>
-        </section>
-
-        <section class="card">
-          <h2>Colours<span class="hint">theme</span></h2>
-          <div class="body">
-            <label class="field">Mode
-              <select id="themeMode">
-                <option value="system">system</option>
-                <option value="light">light</option>
-                <option value="dark">dark</option>
-              </select>
-            </label>
-            <div class="swatches" id="swatches"></div>
-            <div class="row">
-              <button class="ghost" data-preset="default">default blue</button>
-              <button class="ghost" data-preset="violet">violet</button>
-              <button class="ghost" data-preset="teal">teal</button>
-              <button class="ghost" data-preset="sunset">sunset</button>
+          <details class="sb-panel">
+            <summary>Liveness <span class="sb-sub">flows.liveness</span></summary>
+            <div class="sb-body">
+              <div class="sb-field" style="gap: 7px" id="livenessSteps"></div>
+              <label class="sb-check"><input type="checkbox" id="randomizeSteps" />
+                <span>Shuffle the order each run</span></label>
+              <label class="sb-field"><span class="sb-label">Step timeout (seconds)</span>
+                <input class="sb-input" type="number" id="stepTimeout" min="5" max="120" /></label>
             </div>
-          </div>
-        </section>
+          </details>
 
-        <section class="card">
-          <h2>Liveness<span class="hint">flows.liveness</span></h2>
-          <div class="body">
-            <div class="steps" id="livenessSteps"></div>
-            <label class="toggle"><input type="checkbox" id="randomizeSteps" /> shuffle the order each run</label>
-            <label class="field">Step timeout (seconds)<input type="text" id="stepTimeout" /></label>
-          </div>
-        </section>
-
-        <section class="card">
-          <h2>sdk-config.json<span class="hint">edit anything, then apply</span></h2>
-          <div class="body">
-            <textarea id="json" spellcheck="false"></textarea>
-            <div class="row">
-              <button class="primary" id="btnApply">Apply &amp; restart</button>
-              <button id="btnDownload">Download</button>
-              <button class="ghost" id="btnReload">Reload from file</button>
+          <details class="sb-panel">
+            <summary>sdk-config.json <span class="sb-sub">edit anything, then apply</span></summary>
+            <div class="sb-body">
+              <textarea class="sb-textarea" id="json" spellcheck="false"></textarea>
+              <div class="sb-row">
+                <button class="sb-btn sb-btn-primary" id="btnApply">Apply &amp; restart</button>
+                <button class="sb-btn" id="btnDownload">Download</button>
+                <button class="sb-btn sb-btn-ghost" id="btnReload">Reload from file</button>
+              </div>
+              <div class="sb-note" id="jsonStatus">—</div>
             </div>
-            <div class="status" id="jsonStatus">—</div>
-          </div>
-        </section>
-      </div>
-
-      <!-- ─────────── right: the SDK itself ─────────── -->
-      <div style="display: grid; gap: 16px">
-        <div id="stage">
-          <div class="stage-empty" id="stageEmpty">
-            <h3>The SDK renders here</h3>
-            <p class="muted" style="max-width: 420px">
-              Press <strong>startVerification()</strong> for the full flow, or <strong>scanNid()</strong> to only read a
-              card. Everything on the left is live: change a colour, a step or the JSON and apply.
-            </p>
-          </div>
+          </details>
         </div>
 
-        <section class="card">
-          <h2>Callbacks<span class="hint">what your app receives</span></h2>
-          <pre class="out" id="out">Waiting for a run…</pre>
-        </section>
+        <!-- ─────────────── right: the SDK and its output ─────────────── -->
+        <div class="sb-col sb-col-right">
+          <div class="sb-stage-wrap">
+            <div class="sb-stage-bar">Preview <span class="sb-sub">the SDK renders here</span></div>
+            <div id="stage">
+              <div class="sb-stage-empty" id="stageEmpty">
+                <h3>Nothing running yet</h3>
+                <p>
+                  Press <strong>startVerification()</strong> for the whole flow, or
+                  <strong>scanNid()</strong> to only read a card. Everything on the left is live —
+                  change a colour, toggle a step, edit the JSON, then apply.
+                </p>
+              </div>
+            </div>
+          </div>
 
-        <section class="card">
-          <h2>Integration<span class="hint">this page in 12 lines</span></h2>
-          <div class="body">
-            <pre class="out" id="snippet"></pre>
-            <details>
-              <summary>What has to be hosted alongside the page</summary>
-              <pre class="out">/ekyc-sdk.js              the SDK bundle (npm run build:sdk)
+          <div class="sb-panel">
+            <div class="sb-head">Callbacks <span class="sb-sub">what your app receives</span></div>
+            <pre class="sb-out" id="out">Waiting for a run…</pre>
+          </div>
+
+          <details class="sb-panel">
+            <summary>Integration <span class="sb-sub">this page in 12 lines</span></summary>
+            <div class="sb-body">
+              <pre class="sb-out" id="snippet"></pre>
+              <details>
+                <summary class="sb-hint" style="cursor: pointer">What has to be hosted alongside the page</summary>
+                <pre class="sb-out">/ekyc-sdk.js              the SDK bundle (npm run build:sdk)
 /sdk-config.json          this configuration
 /nid-ocr/v0097/*          NID OCR model + charset
 /ort/*                    onnxruntime-web wasm
 /models/*                 anti-spoof + face detector</pre>
-            </details>
-          </div>
-        </section>
+              </details>
+            </div>
+          </details>
+        </div>
       </div>
     </div>
 
     <script src="/ekyc-sdk.js"></script>
     <script>
-      // ───────────────────────── helpers ─────────────────────────
       var $ = function (id) { return document.getElementById(id); };
       var sdk = null;
-      var config = null;      // the live, edited configuration
-      var fileConfig = null;  // the untouched copy from /sdk-config.json
+      var config = null;
 
       function clone(value) { return JSON.parse(JSON.stringify(value)); }
       function get(object, path, fallback) {
-        return path.split('.').reduce(function (acc, key) {
+        var value = path.split('.').reduce(function (acc, key) {
           return acc === undefined || acc === null ? undefined : acc[key];
-        }, object) ?? fallback;
+        }, object);
+        return value === undefined ? fallback : value;
       }
       function set(object, path, value) {
         var keys = path.split('.');
@@ -270,24 +372,23 @@
       }
       function show(label, value) {
         $('out').textContent = label + (value === undefined ? '' : '\n' + JSON.stringify(value, null, 2));
+        console.log(label, value);
       }
-      function status(element, text, kind) {
+      function note(element, text, kind) {
         element.textContent = text;
-        element.className = 'status' + (kind ? ' ' + kind : '');
+        element.className = 'sb-note' + (kind ? ' is-' + kind : '');
       }
 
-      // ───────────────────────── config load ─────────────────────────
+      // ── config ───────────────────────────────────────────────────────────────────────────
       async function loadConfig() {
         var response = await fetch('/sdk-config.json', { cache: 'no-cache' });
-        fileConfig = await response.json();
-        config = clone(fileConfig);
+        config = await response.json();
         renderControls();
         syncJson();
         $('configStatus').textContent = 'config ' + (config.configVersion || 'loaded');
-        $('configStatus').className = 'pill ok';
+        $('configStatus').className = 'sb-pill is-ok';
       }
 
-      // ───────────────────────── controls ─────────────────────────
       var FEATURES = [
         ['enableWelcome', 'Welcome screen'],
         ['enableOcr', 'Card scanner (OCR)'],
@@ -321,86 +422,100 @@
         sunset: { primary: '#C2410C', button: '#B91C1C', page: '#FFF7ED', panel: '#FFEDD5', divider: '#FED7AA' }
       };
 
-      var LIVENESS_ACTIONS = ['TURN_HEAD_LEFT', 'TURN_HEAD_RIGHT', 'BLINK', 'SMILE'];
+      var LIVENESS_ACTIONS = [
+        ['TURN_HEAD_LEFT', 24],
+        ['TURN_HEAD_RIGHT', 24],
+        ['BLINK', 0.18],
+        ['SMILE', 0.75]
+      ];
 
       function renderControls() {
-        // backend
         $('baseUrl').value = config.baseUrl || '';
+
         var apis = config.apis || {};
         $('apiFields').innerHTML = '';
         Object.keys(apis).forEach(function (key) {
           var label = document.createElement('label');
-          label.className = 'field';
-          label.textContent = key;
+          label.className = 'sb-field';
+          var caption = document.createElement('span');
+          caption.className = 'sb-label';
+          caption.textContent = key;
           var input = document.createElement('input');
+          input.className = 'sb-input';
           input.type = 'text';
           input.value = apis[key];
           input.oninput = function () { config.apis[key] = input.value; syncJson(); };
+          label.appendChild(caption);
           label.appendChild(input);
           $('apiFields').appendChild(label);
         });
 
-        // features
         $('featureToggles').innerHTML = '';
         FEATURES.forEach(function (entry) {
-          var key = entry[0];
           var label = document.createElement('label');
-          label.className = 'toggle';
+          label.className = 'sb-check';
           var box = document.createElement('input');
           box.type = 'checkbox';
-          box.checked = get(config, 'features.' + key, false) === true;
-          box.onchange = function () { set(config, 'features.' + key, box.checked); syncJson(); };
+          box.checked = get(config, 'features.' + entry[0], false) === true;
+          box.onchange = function () { set(config, 'features.' + entry[0], box.checked); syncJson(); };
+          var text = document.createElement('span');
+          text.textContent = entry[1];
           label.appendChild(box);
-          label.appendChild(document.createTextNode(entry[1]));
+          label.appendChild(text);
           $('featureToggles').appendChild(label);
         });
 
-        // theme
         $('themeMode').value = get(config, 'theme.mode', 'system');
-        $('themeMode').onchange = function () { set(config, 'theme.mode', $('themeMode').value); syncJson(); applyTheme(); };
+        $('themeMode').onchange = function () {
+          set(config, 'theme.mode', $('themeMode').value); syncJson(); applyTheme();
+        };
+
         $('swatches').innerHTML = '';
         SWATCHES.forEach(function (entry) {
-          var path = entry[0];
           var wrap = document.createElement('div');
-          wrap.className = 'swatch';
-          wrap.textContent = entry[1];
+          wrap.className = 'sb-swatch';
+          var caption = document.createElement('span');
+          caption.textContent = entry[1];
           var picker = document.createElement('input');
           picker.type = 'color';
-          picker.value = get(config, path, '#000000');
-          picker.oninput = function () { set(config, path, picker.value.toUpperCase()); syncJson(); applyTheme(); };
+          picker.value = get(config, entry[0], '#000000');
+          picker.oninput = function () { set(config, entry[0], picker.value.toUpperCase()); syncJson(); applyTheme(); };
+          wrap.appendChild(caption);
           wrap.appendChild(picker);
           $('swatches').appendChild(wrap);
         });
 
-        // liveness
         var steps = get(config, 'flows.liveness.steps', []) || [];
         $('livenessSteps').innerHTML = '';
-        LIVENESS_ACTIONS.forEach(function (action) {
-          var current = steps.find(function (step) { return step.action === action; });
+        LIVENESS_ACTIONS.forEach(function (entry) {
+          var action = entry[0];
+          var current = steps.filter(function (step) { return step.action === action; })[0];
+
           var row = document.createElement('div');
-          row.className = 'step';
+          row.className = 'sb-step';
 
           var box = document.createElement('input');
           box.type = 'checkbox';
           box.checked = Boolean(current);
 
           var name = document.createElement('span');
-          name.textContent = action;
-          name.style.flex = '1';
+          name.className = 'sb-step-name';
+          name.textContent = action.replace(/_/g, ' ').toLowerCase().replace(/\b\w/g, function (c) { return c.toUpperCase(); });
+          name.dataset.action = action;
 
           var threshold = document.createElement('input');
+          threshold.className = 'sb-step-thr';
           threshold.type = 'number';
           threshold.step = '0.01';
           threshold.title = 'threshold';
-          threshold.value = current ? current.threshold : action === 'BLINK' ? 0.18 : action === 'SMILE' ? 0.75 : 24;
+          threshold.value = current ? current.threshold : entry[1];
 
           function writeSteps() {
             var next = [];
             Array.prototype.forEach.call($('livenessSteps').children, function (child) {
-              var enabled = child.querySelector('input[type=checkbox]').checked;
-              if (!enabled) return;
+              if (!child.querySelector('input[type=checkbox]').checked) return;
               next.push({
-                action: child.querySelector('span').textContent,
+                action: child.querySelector('.sb-step-name').dataset.action,
                 count: 1,
                 threshold: Number(child.querySelector('input[type=number]').value)
               });
@@ -427,35 +542,16 @@
         };
 
         $('baseUrl').oninput = function () { config.baseUrl = $('baseUrl').value; syncJson(); };
-
-        // The proxy keeps the path of the real base URL but swaps the host for this origin, so the
-        // server sees the same routes and the browser sees a same-origin request.
-        $('useProxy').onchange = function () {
-          if ($('useProxy').checked) {
-            window.__directBaseUrl = config.baseUrl;
-            var path = '/identityverify/';
-            try { path = new URL(config.baseUrl).pathname; } catch (e) { /* keep the default */ }
-            config.baseUrl = location.origin + path;
-          } else {
-            config.baseUrl = window.__directBaseUrl || config.baseUrl;
-          }
-          $('baseUrl').value = config.baseUrl;
-          syncJson();
-        };
-
         updateSnippet();
       }
 
       function syncJson() {
         $('json').value = JSON.stringify(config, null, 2);
-        status($('jsonStatus'), 'edited — press Apply to restart the SDK with it');
+        note($('jsonStatus'), 'edited — press Apply to restart the SDK with it');
         updateSnippet();
       }
 
-      function applyTheme() {
-        // repaint a running instance without restarting the flow
-        if (sdk && sdk.setTheme) sdk.setTheme(config.theme);
-      }
+      function applyTheme() { if (sdk && sdk.setTheme) sdk.setTheme(config.theme); }
 
       function updateSnippet() {
         $('snippet').textContent =
@@ -464,7 +560,11 @@
           'const ekycSdk = EkycSdk.init({\n' +
           '  container: "#ekyc",\n' +
           '  baseUrl: ' + JSON.stringify(config ? config.baseUrl : '') + ',\n' +
-          ($('apiKey').value ? '  apiKey: "<token from your backend>",\n' : '') +
+          ($('apiKey').value
+            ? '  apiKey: "<token from your backend>",\n'
+            : $('clientId').value
+              ? '  clientId: "…", clientSecret: "…",\n'
+              : '') +
           '  configUrl: "/sdk-config.json"\n' +
           '});\n\n' +
           'ekycSdk.startVerification({\n' +
@@ -475,21 +575,31 @@
           '});';
       }
 
-      // ───────────────────────── SDK lifecycle ─────────────────────────
+      // ── SDK ──────────────────────────────────────────────────────────────────────────────
       function stage() {
         var empty = $('stageEmpty');
         if (empty) empty.remove();
         return $('stage');
       }
 
+      function credentials() {
+        var extra = {};
+        if ($('clientId').value) extra.clientId = $('clientId').value.trim();
+        if ($('clientSecret').value) extra.clientSecret = $('clientSecret').value.trim();
+        return Object.keys(extra).length ? extra : null;
+      }
+
       function makeSdk() {
         if (sdk) sdk.close();
-        sdk = EkycSdk.init({
+        var options = {
           container: stage(),
           apiKey: $('apiKey').value || null,
           configUrl: '/sdk-config.json',
-          config: config // the edited copy wins over the file
-        });
+          config: config
+        };
+        var creds = credentials();
+        if (creds) options.auth = creds;
+        sdk = EkycSdk.init(options);
         return sdk;
       }
 
@@ -524,40 +634,46 @@
         show('close() — flow unmounted, camera and model released.');
       };
 
-      // ───────────────────────── token ─────────────────────────
+      // ── token ────────────────────────────────────────────────────────────────────────────
       $('btnToken').onclick = async function () {
-        status($('tokenStatus'), 'requesting…');
         var typed = $('apiKey').value.trim();
         if (typed) {
           makeSdk().setToken(typed);
-          status($('tokenStatus'), 'using the token you pasted (saved for this tab)', 'ok');
+          note($('tokenStatus'), 'using the token you pasted (kept for this tab)', 'ok');
           return;
         }
+        var creds = credentials();
+        if (!creds) {
+          note($('tokenStatus'), 'Enter a token, or a client-id and client-secret to request one.', 'err');
+          return;
+        }
+        note($('tokenStatus'), 'requesting…');
         try {
+          makeSdk(); // applies baseUrl + credentials to the client
           var api = EkycSdk.apiClient;
           api.clearToken();
           var token = await api.getApiKey();
-          status($('tokenStatus'), 'token received and saved: ' + String(token).slice(0, 24) + '…', 'ok');
+          note($('tokenStatus'), 'token received and saved: ' + String(token).slice(0, 28) + '…', 'ok');
         } catch (error) {
-          status($('tokenStatus'), error.message, 'err');
+          note($('tokenStatus'), error.message, 'err');
         }
       };
 
       $('btnForgetToken').onclick = function () {
         if (EkycSdk.apiClient) EkycSdk.apiClient.setAuthToken(null);
-        status($('tokenStatus'), 'saved token cleared', 'ok');
+        note($('tokenStatus'), 'saved token cleared', 'ok');
       };
 
-      // ───────────────────────── JSON editor ─────────────────────────
+      // ── JSON editor ──────────────────────────────────────────────────────────────────────
       $('btnApply').onclick = function () {
         try {
           config = JSON.parse($('json').value);
         } catch (error) {
-          status($('jsonStatus'), 'Invalid JSON: ' + error.message, 'err');
+          note($('jsonStatus'), 'Invalid JSON: ' + error.message, 'err');
           return;
         }
         renderControls();
-        status($('jsonStatus'), 'applied — press a run button to use it', 'ok');
+        note($('jsonStatus'), 'applied — press a run button to use it', 'ok');
         if (sdk) sdk.setTheme(config.theme);
       };
 
@@ -568,11 +684,11 @@
         link.download = 'sdk-config.json';
         link.click();
         URL.revokeObjectURL(link.href);
-        status($('jsonStatus'), 'downloaded — drop it in public/sdk-config.json to make it the default', 'ok');
+        note($('jsonStatus'), 'downloaded — drop it in public/sdk-config.json to make it the default', 'ok');
       };
 
       $('btnReload').onclick = function () {
-        loadConfig().then(function () { status($('jsonStatus'), 'reloaded from /sdk-config.json', 'ok'); });
+        loadConfig().then(function () { note($('jsonStatus'), 'reloaded from /sdk-config.json', 'ok'); });
       };
 
       document.querySelectorAll('[data-preset]').forEach(function (button) {
@@ -589,7 +705,20 @@
         };
       });
 
-      // ───────────────────────── sample cards ─────────────────────────
+      $('useProxy').onchange = function () {
+        if ($('useProxy').checked) {
+          window.__directBaseUrl = config.baseUrl;
+          var path = '/identityverify/';
+          try { path = new URL(config.baseUrl).pathname; } catch (e) {}
+          config.baseUrl = location.origin + path;
+        } else {
+          config.baseUrl = window.__directBaseUrl || config.baseUrl;
+        }
+        $('baseUrl').value = config.baseUrl;
+        syncJson();
+      };
+
+      // ── sample cards ─────────────────────────────────────────────────────────────────────
       var SAMPLES = {
         old: ['/samples/old-front.jpg', '/samples/old-back.jpg'],
         smart: ['/samples/smart-front.jpg', '/samples/old-back.jpg']
@@ -600,7 +729,7 @@
           var files = SAMPLES[button.dataset.sample];
           var inputs = document.querySelectorAll('#stage input[type=file]');
           if (inputs.length < 2) {
-            status($('jsonStatus'), 'Open the scanner first (scanNid or startVerification).', 'err');
+            note($('jsonStatus'), 'Open the scanner first (scanNid or startVerification).', 'err');
             return;
           }
           for (var i = 0; i < Math.min(inputs.length, files.length); i++) {
@@ -615,24 +744,25 @@
         };
       });
 
-      // The sample cards are optional — a package built with --no-samples simply hides the row.
       fetch('/samples/old-front.jpg', { method: 'HEAD' })
         .then(function (response) { if (response.ok) $('sampleRow').hidden = false; })
         .catch(function () {});
 
-      // ───────────────────────── boot ─────────────────────────
+      // ── boot ─────────────────────────────────────────────────────────────────────────────
       if (!window.EkycSdk) {
         $('sdkStatus').textContent = 'ekyc-sdk.js missing — run: npm run build:sdk';
-        $('sdkStatus').className = 'pill bad';
-        ['btnStart', 'btnScan', 'btnClose'].forEach(function (id) { $(id).disabled = true; });
+        $('sdkStatus').className = 'sb-pill is-bad';
+        ['btnStart', 'btnScan', 'btnClose', 'btnToken'].forEach(function (id) { $(id).disabled = true; });
       } else {
         $('sdkStatus').textContent = 'SDK v' + EkycSdk.version;
-        $('sdkStatus').className = 'pill ok';
+        $('sdkStatus').className = 'sb-pill is-ok';
       }
       $('apiKey').oninput = updateSnippet;
+      $('clientId').oninput = updateSnippet;
+
       loadConfig().catch(function (error) {
         $('configStatus').textContent = 'config failed';
-        $('configStatus').className = 'pill bad';
+        $('configStatus').className = 'sb-pill is-bad';
         show('Could not load /sdk-config.json', String(error));
       });
     </script>

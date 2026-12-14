@@ -53,13 +53,19 @@ EkycSdk.init({ container: "#ekyc", theme: { light: { brand: { primaryColor: "#7C
     "clientSecret": "…",
     "msisdn": "8801925325050",
 
-    // optional, for backends whose token call has a different shape:
-    "enabled": true,              // false = never try; demand a host token
-    "method": "post",             // or "get"
-    "form": false,                // true = form-encoded body instead of JSON
-    "headers": {},                // extra headers on the token request
-    "token_field": "apiKey",      // where the token sits in the response
-    "expires_field": "expiresIn"  // seconds
+    // The request shape differs per backend. This is the partner-token endpoint of the
+    // integration document: GET, credentials as headers, token nested under data.
+    "enabled": true,                 // false = never try; demand a host token
+    "method": "get",                // or "post"
+    "credentials_in": "headers",    // "headers" | "body" | "query"
+    "header_names": {                // config key -> the header the backend wants
+      "clientId": "client-id",
+      "clientSecret": "client-secret"
+    },                               // when present, ONLY these keys are sent
+    "form": false,                   // body mode only: form-encoded instead of JSON
+    "headers": {},                   // any extra headers
+    "token_field": "token",         // where the token sits (payload or payload.data)
+    "expires_field": "expiry"       // a Unix timestamp or a duration in seconds — both work
   },
 
   // ── branding (the loading screen, and anywhere the product is named) ──────────────────────

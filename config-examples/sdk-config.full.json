@@ -4,7 +4,7 @@
   "languageType": "EN",
   "baseUrl": "https://testidentity.digitalsignature.com.bd:7000/identityverify/",
   "apis": {
-    "auth_token": "auth/token",
+    "auth_token": "api/v9/bpl/partner-tokens/ekyc",
     "ui_config": "api/v9/web-config",
     "nid_submit": "api/v9/nid-face-verification",
     "face_match": "api/v9/nid-face-verification",
@@ -15,15 +15,15 @@
     "address_lookup": "api/v9/sdk-lookups/address"
   },
   "auth": {
-    "clientId": "bL_MmFRS-7k9qTc_Sdk-lab2026",
-    "clientSecret": "Zq9_mK!vR2@nB#Lc7-xH4jW8pF1_tY6",
-    "msisdn": "8801925325050",
     "enabled": true,
-    "method": "post",
-    "form": false,
-    "headers": {},
-    "token_field": "apiKey",
-    "expires_field": "expiresIn"
+    "method": "get",
+    "credentials_in": "headers",
+    "header_names": {
+      "clientId": "client-id",
+      "clientSecret": "client-secret"
+    },
+    "token_field": "token",
+    "expires_field": "expiry"
   },
   "branding": {
     "logo_url": "",
