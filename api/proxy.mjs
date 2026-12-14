@@ -1,6 +1,10 @@
 /**
  * Forwards /identityverify/* to the verification backend.
  *
+ * vercel.json rewrites /identityverify/:path* to /api/proxy?path=:path*, so the path arrives as a
+ * query parameter. A `[...path].mjs` catch-all would read better and did not deploy at all, so
+ * this stays a plain file.
+ *
  * .mjs on purpose: a .js function would be read as CommonJS unless the deployment carries a
  * package.json with "type": "module", and this folder deliberately has none.
  *
@@ -13,9 +17,13 @@
 const UPSTREAM = process.env.EKYC_API_TARGET || 'https://testidentity.digitalsignature.com.bd:7000';
 
 export default async function handler(request, response) {
-  const segments = [].concat(request.query.path || []);
-  const query = request.url.includes('?') ? request.url.slice(request.url.indexOf('?')) : '';
-  const target = UPSTREAM.replace(/\/$/, '') + '/identityverify/' + segments.join('/') + query;
+  // `path` is the rewritten route; everything else the caller sent stays a query parameter.
+  const incoming = new URL(request.url, 'http://localhost');
+  const segments = incoming.searchParams.getAll('path').join('/').replace(/^\//, '');
+  incoming.searchParams.delete('path');
+  const rest = incoming.searchParams.toString();
+  const target =
+    UPSTREAM.replace(/\/$/, '') + '/identityverify/' + segments + (rest ? '?' + rest : '');
 
   // Only forward what the backend needs; host and encoding belong to this hop.
   //

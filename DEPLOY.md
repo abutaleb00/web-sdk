@@ -46,7 +46,7 @@ A `503 No credentials configured` means the variables are missing or the deploym
 
 `vercel.json` does three things:
 
-- **`/identityverify/*` → `/api/identityverify/*`** — the serverless function forwards API calls to
+- **`/identityverify/*` → `/api/proxy`** — the serverless function forwards API calls to
   the backend. It exists because the backend answers a browser preflight with 403 and no
   `Access-Control-Allow-Origin`, so a page cannot call it directly. The function runs server-side,
   where CORS does not apply, and the browser only talks to its own origin.

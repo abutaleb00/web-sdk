@@ -3,7 +3,7 @@
   "rewrites": [
     {
       "source": "/identityverify/:path*",
-      "destination": "/api/identityverify/:path*"
+      "destination": "/api/proxy?path=:path*"
     }
   ],
   "headers": [
