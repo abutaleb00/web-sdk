@@ -1,0 +1,23 @@
+{
+  "baseUrl": "https://testidentity.digitalsignature.com.bd:7000/identityverify/",
+  "features": {
+    "enableWelcome": false,
+    "enableOcr": false,
+    "enableNid": false,
+    "enableFaceMatch": true,
+    "enableResultScreen": true,
+    "submitNidToServer": true
+  },
+  "flows": {
+    "liveness": {
+      "screen_title": "Take a selfie",
+      "steps": [
+        { "action": "BLINK", "count": 1, "threshold": 0.18 },
+        { "action": "SMILE", "count": 1, "threshold": 0.75, "holdDurationMs": 500 }
+      ],
+      "randomize_steps": true,
+      "step_timeout_seconds": 20,
+      "anti_spoof": { "enable": true, "threshold": 0.52, "model": "/models/best_model.onnx" }
+    }
+  }
+}

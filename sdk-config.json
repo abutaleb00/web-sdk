@@ -1,0 +1,317 @@
+{
+  "configVersion": "web-2026.12.14.01",
+  "minVersion": "1.0.0",
+  "languageType": "EN",
+  "baseUrl": "/identityverify/",
+  "auth": {
+    "clientId": "bL_MmFRS-7k9qTc_Sdk-lab2026",
+    "clientSecret": "Zq9_mK!vR2@nB#Lc7-xH4jW8pF1_tY6",
+    "msisdn": "8801925325050"
+  },
+  "apis": {
+    "auth_token": "auth/token",
+    "ui_config": "api/v9/web-config",
+    "nid_submit": "api/v9/nid-face-verification",
+    "face_match": "api/v9/nid-face-verification",
+    "set_pin": "api/sdk-set-pin",
+    "file_upload": "api/sdk-file-upload",
+    "dynamic_form": "api/sdk-dynamic-form/submit",
+    "personal_info": "api/v9/sdk-lookups/personal-info",
+    "address_lookup": "api/v9/sdk-lookups/address"
+  },
+  "branding": {
+    "logo_url": "",
+    "logo_text": "eKYC",
+    "app_name": "Identity Verification",
+    "footer_text": "Secured end-to-end",
+    "show_footer": true
+  },
+  "features": {
+    "useRemoteConfig": false,
+    "enableWelcome": true,
+    "enableNid": true,
+    "enableOcr": true,
+    "enableFaceMatch": true,
+    "enableSetPin": false,
+    "enableResultScreen": true,
+    "submitNidToServer": true
+  },
+  "flows": {
+    "welcome": {
+      "screen_id": "welcome",
+      "title": "Identity Verification",
+      "subtitle": "Keep your NID card ready and make sure you are in a well-lit place.",
+      "btn_text": "Start Verification"
+    },
+    "nid_info": {
+      "screen_id": "nid_info",
+      "title": "NID Information",
+      "subtitle": "Enter the details exactly as printed on your NID card.",
+      "btn_text": "Submit",
+      "scan_btn_text": "Scan NID card",
+      "rescan_btn_text": "Scan again",
+      "api_enabled": true,
+      "editable_after_scan": true,
+      "locked_label": "Locked",
+      "locked_hint": "Read from your card",
+      "nid_num": {
+        "enable": true,
+        "editable": true,
+        "visible": true,
+        "required": true,
+        "label": "NID Number",
+        "hint": "10, 13 or 17 digits",
+        "digit_only": true,
+        "max_length": 17,
+        "rules": [
+          {
+            "rule": "^\\d{10}$|^\\d{13}$|^\\d{17}$",
+            "description": "NID must be 10, 13 or 17 digits"
+          }
+        ],
+        "error_message": "Please enter your NID number"
+      },
+      "dob": {
+        "enable": true,
+        "editable": true,
+        "visible": true,
+        "required": true,
+        "label": "Date of Birth",
+        "hint": "DD/MM/YYYY",
+        "error_message": "Please select your date of birth"
+      },
+      "eng_name": {
+        "enable": true,
+        "editable": true,
+        "visible": true,
+        "required": true,
+        "label": "Name (English)",
+        "hint": "Name as printed in English",
+        "error_message": "English name can't be empty"
+      },
+      "bn_name": {
+        "enable": true,
+        "editable": true,
+        "visible": true,
+        "required": false,
+        "label": "Name (Bangla)",
+        "hint": "Name as printed in Bangla",
+        "error_message": "Bangla name can't be empty"
+      },
+      "father_name": {
+        "enable": true,
+        "editable": true,
+        "visible": true,
+        "required": false,
+        "label": "Father's Name",
+        "hint": "Father's name",
+        "error_message": "Father name can't be empty"
+      },
+      "mother_name": {
+        "enable": true,
+        "editable": true,
+        "visible": true,
+        "required": false,
+        "label": "Mother's Name",
+        "hint": "Mother's name",
+        "error_message": "Mother name can't be empty"
+      },
+      "address": {
+        "enable": true,
+        "editable": true,
+        "visible": true,
+        "required": false,
+        "label": "Address",
+        "hint": "Address as printed on the back of the card",
+        "multiline": true,
+        "error_message": "Address can't be empty"
+      }
+    },
+    "ocr": {
+      "screen_id": "nid_scan",
+      "title": "Scan Your NID",
+      "subtitle": "Capture or upload clear photographs of both sides of your NID card.",
+      "btn_text": "Read Card",
+      "skip_btn_text": "Enter manually",
+      "modes": [
+        "upload",
+        "camera"
+      ],
+      "default_mode": "upload",
+      "require_back": true,
+      "max_file_mb": 4,
+      "gate": "warn",
+      "debug": "auto",
+      "quality": {
+        "front": {
+          "minLines": 5,
+          "minMeanConfidence": 0.8
+        },
+        "back": {
+          "minLines": 3,
+          "minMeanConfidence": 0.8
+        }
+      },
+      "model": {
+        "modelBase": "/nid-ocr/v0097/",
+        "modelFile": "nid-ocr-fp16.onnx",
+        "wasmPaths": "/ort/",
+        "maxLongSide": 1600,
+        "batchSize": 8
+      }
+    },
+    "liveness": {
+      "screen_id": "liveness",
+      "screen_title": "Capture Selfie",
+      "subtitle": "Follow the on-screen prompts to prove you are physically present.",
+      "steps": [
+        {
+          "action": "TURN_HEAD_LEFT",
+          "count": 1,
+          "threshold": 24
+        },
+        {
+          "action": "BLINK",
+          "count": 1,
+          "threshold": 0.18
+        },
+        {
+          "action": "TURN_HEAD_RIGHT",
+          "count": 1,
+          "threshold": 24
+        },
+        {
+          "action": "SMILE",
+          "count": 1,
+          "threshold": 0.75,
+          "holdDurationMs": 500
+        }
+      ],
+      "randomize_steps": true,
+      "step_timeout_seconds": 18,
+      "face_detection_threshold": 0.15,
+      "show_face_frame": true,
+      "voice_enabled": false,
+      "anti_spoof": {
+        "enable": true,
+        "threshold": 0.52,
+        "model": "/models/best_model.onnx"
+      },
+      "models": {
+        "detector_url": "/models/face-mesh-model/model.json",
+        "landmark_url": ""
+      }
+    },
+    "set_pin": {
+      "screen_id": "set_pin",
+      "title": "Create Security PIN",
+      "subtitle": "Set a PIN to finish your verification securely.",
+      "submit_text": "Set PIN",
+      "digit_only": true,
+      "max_length": 5,
+      "require_confirmation": true,
+      "api_enabled": true,
+      "rules": [
+        {
+          "rule": "^\\d{5}$",
+          "description": "PIN must be 5 digits",
+          "viewAsInstruction": true
+        },
+        {
+          "rule": "^(?!.*(?:012|123|234|345|456|567|678|789|987|876|765|654|543|432|321|210))\\d{5}$",
+          "description": "Sequential PINs are not allowed",
+          "viewAsInstruction": true
+        }
+      ]
+    },
+    "result": {
+      "screen_id": "result",
+      "title": "Verification Complete",
+      "subtitle": "Your identity has been verified successfully.",
+      "btn_text": "Done"
+    }
+  },
+  "theme": {
+    "mode": "system",
+    "light": {
+      "brand": {
+        "primaryColor": "#1E40AF",
+        "onPrimaryColor": "#FFFFFF"
+      },
+      "button": {
+        "backgroundColor": "#1E40AF",
+        "textColor": "#FFFFFF"
+      },
+      "input": {
+        "backgroundColor": "#FFFFFF",
+        "textColor": "#0F172A",
+        "hintColor": "#8A97A8",
+        "strokeColor": "#1E40AF",
+        "inactiveStrokeColor": "#CBD5E1",
+        "disabledStrokeColor": "#E2E8F0"
+      },
+      "content": {
+        "textColor": "#0F172A",
+        "hintColor": "#66758B"
+      },
+      "feedback": {
+        "successColor": "#16A34A",
+        "errorColor": "#DC2626",
+        "warningColor": "#B45309"
+      },
+      "surfaces": {
+        "backgroundColor": "#F6F8FC",
+        "surfaceColor": "#FFFFFF",
+        "surfaceVariantColor": "#F1F5FB",
+        "cardBackgroundColor": "#FFFFFF",
+        "dividerColor": "#DCE5F0",
+        "cameraBackgroundColor": "#0B1220",
+        "dropzoneBackgroundColor": "#F7F9FF",
+        "dropzoneHoverBackgroundColor": "#EDF2FE",
+        "dropzoneBorderColor": "#C7D7F5",
+        "overlayBackgroundColor": "#173B73",
+        "toolbarBackgroundColor": "#163B7A"
+      }
+    },
+    "dark": {
+      "brand": {
+        "primaryColor": "#7AA2FF",
+        "onPrimaryColor": "#FFFFFF"
+      },
+      "button": {
+        "backgroundColor": "#2563EB",
+        "textColor": "#FFFFFF"
+      },
+      "input": {
+        "backgroundColor": "#101A2E",
+        "textColor": "#F8FAFC",
+        "hintColor": "#7F90A8",
+        "strokeColor": "#7AA2FF",
+        "inactiveStrokeColor": "#22304A",
+        "disabledStrokeColor": "#1B2740"
+      },
+      "content": {
+        "textColor": "#E8EEF8",
+        "hintColor": "#93A4BD"
+      },
+      "feedback": {
+        "successColor": "#22C55E",
+        "errorColor": "#F87171",
+        "warningColor": "#FBBF24"
+      },
+      "surfaces": {
+        "backgroundColor": "#060B16",
+        "surfaceColor": "#0D1526",
+        "surfaceVariantColor": "#121E34",
+        "cardBackgroundColor": "#101A2E",
+        "dividerColor": "#22304A",
+        "cameraBackgroundColor": "#060B16",
+        "dropzoneBackgroundColor": "#16213A",
+        "dropzoneHoverBackgroundColor": "#1D2B4A",
+        "dropzoneBorderColor": "#2E4472",
+        "overlayBackgroundColor": "#163A72",
+        "toolbarBackgroundColor": "#0F2747"
+      }
+    }
+  }
+}

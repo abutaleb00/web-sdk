@@ -1,0 +1,16 @@
+{
+  "baseUrl": "https://testidentity.digitalsignature.com.bd:7000/identityverify/",
+  "features": {
+    "enableWelcome": false,
+    "enableOcr": true,
+    "enableNid": true,
+    "enableFaceMatch": true
+  },
+  "theme": {
+    "mode": "light",
+    "light": {
+      "brand": { "primaryColor": "#1E40AF" },
+      "button": { "backgroundColor": "#1E40AF" }
+    }
+  }
+}
