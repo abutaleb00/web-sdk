@@ -561,7 +561,14 @@
         updateSnippet();
       }
 
-      function applyTheme() { if (sdk && sdk.setTheme) sdk.setTheme(config.theme); }
+      // Repaint whether or not the flow is mounted. setTheme needs a live instance, so with
+      // nothing running — before the first run, after close(), or on a page restored from the
+      // back/forward cache, which keeps the colours the SDK last wrote — the colour and mode
+      // controls would do nothing at all and the theme would look stuck.
+      function applyTheme() {
+        if (sdk && sdk.setTheme) sdk.setTheme(config.theme);
+        else EkycSdk.applyTheme(config.theme);
+      }
 
       function updateSnippet() {
         $('snippet').textContent =
