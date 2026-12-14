@@ -18,9 +18,14 @@ export default async function handler(request, response) {
   const target = UPSTREAM.replace(/\/$/, '') + '/identityverify/' + segments.join('/') + query;
 
   // Only forward what the backend needs; host and encoding belong to this hop.
+  //
+  // origin and referer are dropped on purpose. The backend answers 403 to anything carrying a
+  // browser Origin, which is the very reason this function exists — forwarding it would hand the
+  // problem straight back to the backend. Server-to-server, neither header means anything.
+  const DROP = ['host', 'connection', 'content-length', 'accept-encoding', 'origin', 'referer'];
   const headers = {};
   for (const [name, value] of Object.entries(request.headers)) {
-    if (['host', 'connection', 'content-length', 'accept-encoding'].includes(name)) continue;
+    if (DROP.includes(name.toLowerCase())) continue;
     headers[name] = value;
   }
 

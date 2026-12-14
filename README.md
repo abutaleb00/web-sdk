@@ -20,6 +20,20 @@ node serve.js 3001       # a different port
 node serve.js --proxy https://testidentity.digitalsignature.com.bd:7000
 ```
 
+## The auth token
+
+The pages ask this server for their token rather than carrying a credential, the same way they ask
+the deployment's `/api/token`. Put the partner credentials in a `.env` beside `serve.js`:
+
+```
+EKYC_CLIENT_ID=your-partner-client-id
+EKYC_CLIENT_SECRET=your-partner-client-secret
+```
+
+Restart, and `curl http://localhost:8080/api/token` answers `{"apiKey":"…","expiry":…}`. Keep that
+file out of version control: a secret in a page, or in a repository, is a secret anyone can read.
+Without it the scan step still works — it runs on the device — but verification needs a token.
+
 Opening `demo.html` straight from disk will **not** work — the SDK fetches its configuration,
 model and wasm over HTTP, which `file://` blocks. Any static server does: the included
 `serve.js`, `npx serve`, `python -m http.server`, nginx, S3.

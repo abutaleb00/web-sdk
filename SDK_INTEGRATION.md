@@ -26,6 +26,7 @@ inside). It is also copied to `public/ekyc-sdk.js`, which is what the sandbox pa
 | this repo | <http://localhost:3000/demo.html> | the sandbox: a live editor for colours, steps, endpoints and the raw JSON |
 | a folder you can send | `npm run build:demo` → `ekyc-sdk-delivery/` | double-click `start-demo.bat`, no install |
 | hosted | `npm run build:vercel` → `vercel-demo/` | `cd vercel-demo && vercel` — see its DEPLOY.md |
+| hosted from a repo | `npm run build:deploy` → `../web-sdk/` | writes into the deploy repo, then commit and push |
 
 ### B. npm
 

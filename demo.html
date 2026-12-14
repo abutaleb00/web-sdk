@@ -237,12 +237,20 @@
               <div class="sb-divider"></div>
 
               <label class="sb-field"><span class="sb-label">Auth token (Step 3 — from your backend)</span>
-                <input class="sb-input" type="text" id="apiKey" placeholder="paste a token, or use the credentials below" /></label>
+                <input class="sb-input" type="text" id="apiKey" placeholder="leave blank to use /api/token on this origin" /></label>
+              <div class="sb-hint">
+                Blank, and this origin's <code>/api/token</code> issues one — that is where the
+                partner credentials live, server-side. Paste a token to override it.
+              </div>
               <div class="sb-cols2">
                 <label class="sb-field"><span class="sb-label">client-id</span>
-                  <input class="sb-input" type="text" id="clientId" placeholder="partner client id" /></label>
+                  <input class="sb-input" type="text" id="clientId" placeholder="only to test other credentials" /></label>
                 <label class="sb-field"><span class="sb-label">client-secret</span>
-                  <input class="sb-input" type="password" id="clientSecret" placeholder="partner client secret" /></label>
+                  <input class="sb-input" type="password" id="clientSecret" placeholder="stays in this tab" /></label>
+              </div>
+              <div class="sb-hint">
+                Filling these sends them from the browser, which is fine while testing and wrong in
+                production: a secret in a page is a secret anyone can read.
               </div>
               <div class="sb-row">
                 <button class="sb-btn" id="btnToken">Test token</button>
@@ -560,11 +568,9 @@
           'const ekycSdk = EkycSdk.init({\n' +
           '  container: "#ekyc",\n' +
           '  baseUrl: ' + JSON.stringify(config ? config.baseUrl : '') + ',\n' +
-          ($('apiKey').value
-            ? '  apiKey: "<token from your backend>",\n'
-            : $('clientId').value
-              ? '  clientId: "…", clientSecret: "…",\n'
-              : '') +
+          ($('clientId').value
+            ? '  clientId: "…", clientSecret: "…",   // testing only — a page cannot keep a secret\n'
+            : '  apiKey,                             // await fetch("/api/token") on your backend\n') +
           '  configUrl: "/sdk-config.json"\n' +
           '});\n\n' +
           'ekycSdk.startVerification({\n' +
@@ -589,6 +595,35 @@
         return Object.keys(extra).length ? extra : null;
       }
 
+      /**
+       * This origin's own token endpoint — the stand-in for an integrator's backend. It holds the
+       * partner credentials server-side and returns only the token, so nothing secret reaches the
+       * page. Resolves to { token } or { error }; never throws.
+       */
+      async function hostedToken() {
+        try {
+          var response = await fetch('/api/token', { cache: 'no-store' });
+          var payload = await response.json().catch(function () { return {}; });
+          if (!response.ok || !payload.apiKey) {
+            return { error: payload.detail || payload.error || 'HTTP ' + response.status };
+          }
+          return { token: payload.apiKey };
+        } catch (error) {
+          return { error: 'no /api/token on this origin (' + error.message + ')' };
+        }
+      }
+
+      /** Fill the token field from /api/token when nothing else was given. Quiet on failure —
+       *  the SDK's own error says what is missing if the flow then needs a token. */
+      async function ensureToken() {
+        if ($('apiKey').value.trim() || credentials()) return;
+        var result = await hostedToken();
+        if (!result.token) return;
+        $('apiKey').value = result.token;
+        note($('tokenStatus'), 'token from /api/token on this origin', 'ok');
+        updateSnippet();
+      }
+
       function makeSdk() {
         if (sdk) sdk.close();
         var options = {
@@ -603,8 +638,9 @@
         return sdk;
       }
 
-      $('btnStart').onclick = function () {
+      $('btnStart').onclick = async function () {
         show('startVerification() running…');
+        await ensureToken();
         makeSdk().startVerification({
           nid: $('nid').value,
           dob: $('dob').value,
@@ -644,7 +680,17 @@
         }
         var creds = credentials();
         if (!creds) {
-          note($('tokenStatus'), 'Enter a token, or a client-id and client-secret to request one.', 'err');
+          // Nothing typed: ask this origin, which is where the credentials actually live.
+          note($('tokenStatus'), 'requesting from /api/token…');
+          var hosted = await hostedToken();
+          if (hosted.token) {
+            $('apiKey').value = hosted.token;
+            makeSdk().setToken(hosted.token);
+            updateSnippet();
+            note($('tokenStatus'), '/api/token issued: ' + hosted.token.slice(0, 28) + '…', 'ok');
+            return;
+          }
+          note($('tokenStatus'), hosted.error + ' — paste a token, or enter a client-id and client-secret.', 'err');
           return;
         }
         note($('tokenStatus'), 'requesting…');

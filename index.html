@@ -565,16 +565,42 @@
         panel.scrollIntoView({ behavior: 'smooth', block: 'center' });
       }
 
-      function start() {
+      /**
+       * Step 3 of the flow: the token comes from our own backend, never from a credential in this
+       * page. Here that backend is /api/token on this origin, which holds the partner client-id
+       * and client-secret and hands back only a short-lived token.
+       *
+       * Returns null when there is no such endpoint — a plain static host — and the flow then
+       * runs as far as it can without one.
+       */
+      async function fetchToken() {
+        try {
+          const response = await fetch('/api/token', { cache: 'no-store' });
+          const payload = await response.json();
+          if (!response.ok || !payload.apiKey) {
+            console.warn('/api/token:', payload.detail || payload.error || response.status);
+            return null;
+          }
+          return payload.apiKey;
+        } catch (error) {
+          console.warn('No /api/token on this origin:', error.message);
+          return null;
+        }
+      }
+
+      async function start() {
         openModal();
+
+        const apiKey = await fetchToken();
+        // Cancelled while the token was in flight: do not mount into a closed dialog.
+        if (!modal.classList.contains('is-open')) return;
 
         // One call. The flow, fields and copy come from sdk-config.json; the theme here only makes
         // the SDK match this page.
         ekycSdk = EkycSdk.init({
           container: '#ekyc',
           configUrl: '/sdk-config.json',
-          // apiKey: '<token your backend fetched>',       // production: Step 3 of the flow
-          // clientId: '…', clientSecret: '…',             // or partner credentials
+          ...(apiKey ? { apiKey } : {}),
           branding: { logo_text: 'NB', app_name: 'Northbank', footer_text: 'Secured by Northbank' },
           theme: {
             mode: 'light',
