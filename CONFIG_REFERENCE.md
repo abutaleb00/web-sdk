@@ -131,7 +131,7 @@ EkycSdk.init({ container: "#ekyc", theme: { light: { brand: { primaryColor: "#7C
 
       // Where the on-device reader loads from, and how hard it works.
       "model": {
-        "modelBase": "/nid-ocr/v0097/",
+        "modelBase": "/nid-ocr/",
         "modelFile": "nid-ocr-fp16.onnx",
         "wasmPaths": "/ort/",
         "maxLongSide": 1600,                  // the photo is shrunk to this before reading

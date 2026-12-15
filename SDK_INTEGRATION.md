@@ -40,7 +40,7 @@ import { EkycSDK } from "ekyc-sdk";       // React component, if the host alread
 | Path | What | Configurable in |
 |---|---|---|
 | `/sdk-config.json` | the whole UI/flow/theme config | `init({ configUrl })` |
-| `/nid-ocr/v0097/*` | NID OCR model + charset (2.7 MB) | `flows.ocr.model.modelBase` |
+| `/nid-ocr/*` | NID OCR model + charset (2.7 MB) | `flows.ocr.model.modelBase` |
 | `/ort/*` | onnxruntime-web wasm (13 MB, serve gzipped) | `flows.ocr.model.wasmPaths` |
 | `/models/best_model.onnx` | anti-spoof model | `flows.liveness.anti_spoof.model` |
 | `/models/face-mesh-model/*` | face detector weights | `flows.liveness.models.detector_url` |

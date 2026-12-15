@@ -59,7 +59,7 @@ In the sandbox (`/demo.html`), for a closer look:
 | `demo.html` | the sandbox: the SDK beside a live editor for colours, steps, endpoints and the raw JSON |
 | `ekyc-sdk.js` | the SDK itself — React and every screen inside, publishes the global `EkycSdk` |
 | `sdk-config.json` | the configuration the SDK reads at start-up; edit it and reload |
-| `nid-ocr/v0097/` | the on-device NID OCR model and its charset |
+| `nid-ocr/` | the on-device NID OCR model and its charset |
 | `ort/` | onnxruntime-web wasm (serve gzipped in production) |
 | `models/` | anti-spoof model and face detector weights for the liveness step |
 | `samples/` | sample NID photographs so the scanner can be tried without a real card — leave them out with `npm run build:demo -- --no-samples`, and the demo hides those buttons |
