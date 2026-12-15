@@ -526,6 +526,7 @@
       var modal = document.getElementById('modal');
       var ekycSdk = null;
       var lastFocus = null;
+      var reported = false;
 
       if (!window.EkycSdk) {
         document.querySelectorAll('[data-start]').forEach(function (b) { b.disabled = true; });
@@ -535,6 +536,8 @@
 
       function openModal() {
         lastFocus = document.activeElement;
+        reported = false;
+        document.getElementById('cancelBtn').textContent = 'Cancel';
         modal.classList.add('is-open');
         document.body.style.overflow = 'hidden';
         document.getElementById('cancelBtn').focus();
@@ -545,6 +548,17 @@
         document.body.style.overflow = '';
         if (ekycSdk) ekycSdk.close(); // releases the camera and the OCR model
         if (lastFocus && lastFocus.focus) lastFocus.focus();
+      }
+
+      /**
+       * The flow has reached its end and the SDK is showing its own result or error screen.
+       * Nothing is torn down — the customer reads that screen, retries from inside it if they
+       * want, and leaves when they are ready. "Cancel" is no longer the right word for the only
+       * way out, so it becomes "Close".
+       */
+      function finished() {
+        reported = true;
+        document.getElementById('cancelBtn').textContent = 'Close';
       }
 
       function showResult(ok, title, subtitle, fields) {
@@ -611,10 +625,18 @@
           }
         });
 
+        // One outcome, one panel. A failure fires onVerificationFailed and then onError — the
+        // second is the catch-all for hosts that register nothing else — so without this the
+        // generic "something interrupted the check" overwrites the specific reason.
+        reported = false;
+
         ekycSdk.startVerification({
           trx_id: 'web-' + Date.now(),
           onVerificationSuccess: function (result) {
-            closeModal();
+            // The modal stays open. The SDK has its own result screen, themed to this page, and
+            // closing on the callback replaces it with a bare panel the customer never asked for.
+            // The panel below is for when they do close it.
+            finished();
             showResult(true, 'Thanks — you are verified',
               'Your account is being created. We will email you shortly.', {
                 Name: result.name,
@@ -624,14 +646,17 @@
               });
           },
           onVerificationFailed: function (error) {
-            closeModal();
+            // Also left open: the SDK's error screen carries the server's own sentence and a
+            // Try again that keeps the transaction, which a closed modal throws away.
+            finished();
             showResult(false, 'We could not verify you',
               error.reason || 'Please try again, or contact support.', {
                 Reason: error.reason, Code: error.errorCode, Reference: error.trx_id
               });
           },
           onError: function (error) {
-            closeModal();
+            if (reported) return;
+            finished();
             showResult(false, 'Verification stopped',
               error.message || 'Something interrupted the check.', {
                 Reason: error.message, Code: error.errorCode

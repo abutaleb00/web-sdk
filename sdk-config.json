@@ -205,7 +205,7 @@
       },
       "models": {
         "detector_url": "/models/face-mesh-model/model.json",
-        "landmark_url": ""
+        "landmark_url": "/models/face-mesh-landmark/model.json"
       }
     },
     "set_pin": {
