@@ -6,6 +6,14 @@
       "destination": "/api/proxy?path=:path*"
     }
   ],
+  "functions": {
+    "api/proxy.mjs": {
+      "maxDuration": 60
+    },
+    "api/token.mjs": {
+      "maxDuration": 30
+    }
+  },
   "headers": [
     {
       "source": "/ort/(.*).wasm",

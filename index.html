@@ -3,8 +3,8 @@
   <head>
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1" />
-    <meta name="theme-color" content="#1E40AF" />
-    <title>Northbank — Open an account in minutes</title>
+    <meta name="theme-color" content="#3F007D" />
+    <title>AMTOB eKYC — Register a SIM with your NID</title>
     <style>
       /*
         Every class is prefixed app- and every token is --app-*.
@@ -12,11 +12,11 @@
         and its own --ekyc-* variables; unprefixed names here would be repainted by it.
       */
       :root {
-        --app-brand: #1e40af;
-        --app-brand-dark: #16318a;
-        --app-brand-soft: #eef2ff;
-        --app-brand-line: #c7d2fe;
-        --app-accent: #0ea5e9;
+        --app-brand: #3f007d;
+        --app-brand-dark: #2b0056;
+        --app-brand-soft: #f5edfc;
+        --app-brand-line: #dcc6f2;
+        --app-accent: #d82c2e;
         --app-ink: #0b1220;
         --app-ink-2: #334155;
         --app-ink-3: #64748b;
@@ -52,7 +52,7 @@
       .app-logo { display: flex; align-items: center; gap: 10px; font-weight: 800; font-size: 17px; letter-spacing: -0.3px; }
       .app-logo-mark {
         width: 34px; height: 34px; border-radius: 11px; display: grid; place-items: center; color: #fff;
-        background: linear-gradient(140deg, var(--app-brand), #4338ca); font-size: 13px; font-weight: 800;
+        background: linear-gradient(140deg, var(--app-brand), #6b21a8); font-size: 13px; font-weight: 800;
         box-shadow: 0 6px 16px -8px var(--app-brand);
       }
       .app-nav { display: flex; gap: 26px; margin-left: 12px; font-size: 14.5px; color: var(--app-ink-2); }
@@ -70,7 +70,7 @@
       }
       .app-btn:active { transform: translateY(1px); }
       .app-btn-primary {
-        background: linear-gradient(140deg, var(--app-brand), #3730a3); color: #fff;
+        background: linear-gradient(140deg, var(--app-brand), #5b148f); color: #fff;
         box-shadow: 0 12px 26px -14px var(--app-brand);
       }
       .app-btn-primary:hover { box-shadow: 0 16px 32px -14px var(--app-brand); }
@@ -84,8 +84,8 @@
       .app-hero::before {
         content: ""; position: absolute; inset: -140px 0 auto -10%; height: 620px; z-index: -1;
         background:
-          radial-gradient(620px 320px at 18% 30%, rgba(99, 102, 241, 0.14), transparent 62%),
-          radial-gradient(520px 300px at 85% 10%, rgba(14, 165, 233, 0.12), transparent 60%);
+          radial-gradient(620px 320px at 18% 30%, rgba(123, 44, 191, 0.16), transparent 62%),
+          radial-gradient(520px 300px at 85% 10%, rgba(216, 44, 46, 0.09), transparent 60%);
       }
       .app-hero-grid {
         display: grid; grid-template-columns: 1.08fr 0.92fr; gap: 56px; align-items: center;
@@ -104,6 +104,18 @@
       .app-lede { font-size: 17.5px; color: var(--app-ink-2); max-width: 48ch; margin: 0 0 28px; }
       .app-cta-row { display: flex; flex-wrap: wrap; gap: 12px; align-items: center; }
       .app-cta-note { margin-top: 14px; font-size: 13.5px; color: var(--app-ink-3); }
+
+      /* member operators */
+      .app-members { margin-top: 30px; padding-top: 22px; border-top: 1px solid var(--app-line); }
+      .app-members-label {
+        display: block; font-size: 11.5px; font-weight: 700; letter-spacing: 0.08em;
+        text-transform: uppercase; color: var(--app-ink-3); margin-bottom: 12px;
+      }
+      .app-members-row { display: flex; flex-wrap: wrap; gap: 10px 10px; }
+      .app-members-row b {
+        padding: 7px 14px; border-radius: 10px; font-size: 13.5px; font-weight: 700;
+        color: var(--app-brand); background: var(--app-brand-soft); border: 1px solid var(--app-brand-line);
+      }
 
       .app-trust { display: flex; flex-wrap: wrap; gap: 10px 22px; margin-top: 30px; }
       .app-trust span { display: inline-flex; align-items: center; gap: 8px; font-size: 13.5px; color: var(--app-ink-2); }
@@ -144,7 +156,7 @@
       }
       .app-mock-btn {
         height: 36px; border-radius: 10px; display: grid; place-items: center;
-        background: linear-gradient(140deg, var(--app-brand), #3730a3); color: #fff;
+        background: linear-gradient(140deg, var(--app-brand), #5b148f); color: #fff;
         font: 600 12.5px/1 inherit;
       }
 
@@ -262,16 +274,16 @@
   <body>
     <header class="app-header">
       <div class="app-wrap app-header-inner">
-        <div class="app-logo"><span class="app-logo-mark">NB</span> Northbank</div>
+        <div class="app-logo"><span class="app-logo-mark">AM</span> AMTOB</div>
         <nav class="app-nav">
           <a href="#how">How it works</a>
-          <a href="#why">Why Northbank</a>
+          <a href="#why">For operators</a>
           <a href="#security">Security</a>
           <a href="#faq">FAQ</a>
         </nav>
         <div class="app-header-actions">
           <a class="app-btn app-btn-quiet app-btn-sm" href="/demo.html">Developer sandbox</a>
-          <button class="app-btn app-btn-primary app-btn-sm" data-start>Open an account</button>
+          <button class="app-btn app-btn-primary app-btn-sm" data-start>Verify a subscriber</button>
         </div>
       </div>
     </header>
@@ -283,12 +295,13 @@
           <div>
             <span class="app-eyebrow">
               <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="M12 2 4 6v6c0 5 3.4 9.4 8 10 4.6-.6 8-5 8-10V6z"/></svg>
-              Account opening
+              Subscriber verification
             </span>
-            <h1 class="app-h1">Open your account with your <em>NID</em> — in about two minutes.</h1>
+            <h1 class="app-h1">Register your SIM with your <em>NID</em> — in about two minutes.</h1>
             <p class="app-lede">
               Scan your National ID card and take a short selfie. The card is read on your own
-              device, so the photograph never leaves it until you confirm the details.
+              device, so the photograph never leaves it until you confirm the details, and the
+              details are checked against Election Commission records.
             </p>
 
             <div class="app-cta-row">
@@ -304,6 +317,15 @@
               <span><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="M20 6 9 17l-5-5"/></svg> Card read on your device</span>
               <span><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="M20 6 9 17l-5-5"/></svg> Encrypted end to end</span>
               <span><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="M20 6 9 17l-5-5"/></svg> Takes about 2 minutes</span>
+            </div>
+
+            <!-- The four general members listed on amtob.org.bd. Names only: their marks are
+                 their own property and this page does not host them. -->
+            <div class="app-members">
+              <span class="app-members-label">One integration, every member operator</span>
+              <span class="app-members-row">
+                <b>Banglalink</b><b>GrameenPhone</b><b>Robi Axiata</b><b>Teletalk</b>
+              </span>
             </div>
           </div>
 
@@ -351,8 +373,8 @@
       <section class="app-wrap app-result" id="result" style="padding-bottom: 56px">
         <div class="app-result-card">
           <span class="app-badge" id="resultBadge">Verified</span>
-          <h2 id="resultTitle">Thanks — you are verified</h2>
-          <p id="resultSub">Your account is being created. We will email you shortly.</p>
+          <h2 id="resultTitle">Verified</h2>
+          <p id="resultSub">The subscriber is verified. Registration can continue.</p>
           <div class="app-fields" id="resultFields"></div>
           <div class="app-cta-row" style="margin-top: 22px">
             <button class="app-btn app-btn-quiet app-btn-sm" data-start>Run it again</button>
@@ -377,7 +399,8 @@
             <article class="app-card">
               <div class="app-step-n">2</div>
               <h3>Check the details</h3>
-              <p>We fill the form from the card. You confirm the number, date of birth and names are right.</p>
+              <p>The form is filled from the card. Confirm the number, date of birth and names are right —
+                they are checked against Election Commission records.</p>
             </article>
             <article class="app-card">
               <div class="app-step-n">3</div>
@@ -392,23 +415,23 @@
       <section class="app-section app-section-alt" id="why">
         <div class="app-wrap">
           <div class="app-section-head">
-            <p class="app-kicker">Why Northbank</p>
-            <h2 class="app-h2">Built to be quick, and to respect your data</h2>
+            <p class="app-kicker">For operators</p>
+            <h2 class="app-h2">One verification flow, every member network</h2>
           </div>
           <div class="app-cards-4">
             <article class="app-card">
               <div class="app-icon"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg></div>
               <h3>About two minutes</h3>
-              <p>Most people finish in one sitting, on the phone they already have.</p>
+              <p>Most subscribers finish in one sitting, on the handset they already have.</p>
             </article>
             <article class="app-card">
               <div class="app-icon"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="4" width="18" height="16" rx="3"/><path d="M8 2v4M16 2v4M3 10h18"/></svg></div>
-              <h3>No branch visit</h3>
-              <p>Nothing to print, nothing to post, no appointment to book.</p>
+              <h3>No retailer visit</h3>
+              <p>No forms at the point of sale, no paper to file, no second trip.</p>
             </article>
             <article class="app-card">
               <div class="app-icon"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><rect x="6" y="2" width="12" height="20" rx="3"/><path d="M11 18h2"/></svg></div>
-              <h3>Any modern phone</h3>
+              <h3>Any modern handset</h3>
               <p>Runs in the browser. No app to download, no storage to spare.</p>
             </article>
             <article class="app-card">
@@ -445,6 +468,10 @@
                 <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="M20 6 9 17l-5-5"/></svg>
                 <span>The camera is released the moment the check finishes.</span>
               </div>
+              <div class="app-strip-item">
+                <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="M20 6 9 17l-5-5"/></svg>
+                <span>The NID is validated against Election Commission records before the face match.</span>
+              </div>
             </div>
           </div>
         </div>
@@ -460,7 +487,7 @@
           <div class="app-faq">
             <details open>
               <summary>What do I need to start?</summary>
-              <p>Your NID card and a device with a camera. If the camera is awkward, you can upload a
+              <p>Your NID card and a handset with a camera. If the camera is awkward, you can upload a
                 photograph of the card instead.</p>
             </details>
             <details>
@@ -487,7 +514,7 @@
         <div class="app-wrap" style="text-align: center">
           <h2 class="app-h2" style="margin-bottom: 12px">Ready when you are</h2>
           <p style="color: var(--app-ink-2); margin: 0 auto 24px; max-width: 48ch">
-            Two minutes, your NID card, and the account is open.
+            Two minutes, an NID card, and the SIM is registered.
           </p>
           <button class="app-btn app-btn-primary" data-start>Verify my identity</button>
         </div>
@@ -496,7 +523,7 @@
 
     <footer class="app-footer">
       <div class="app-wrap app-footer-inner">
-        <span>© Northbank — a sample page showing the eKYC Web SDK.</span>
+        <span>AMTOB — Association of Mobile Telecom Operators of Bangladesh. A sample page showing the eKYC Web SDK.</span>
         <span class="app-footer-links">
           <a href="/demo.html">Developer sandbox</a>
           <a href="/SDK_INTEGRATION.md">Integration guide</a>
@@ -509,10 +536,10 @@
     <div class="app-modal" id="modal" role="dialog" aria-modal="true" aria-label="Identity verification">
       <div class="app-modal-inner">
         <div class="app-modal-bar">
-          <span class="app-modal-logo">NB</span>
+          <span class="app-modal-logo">AM</span>
           <div>
             <div class="app-modal-title">Identity verification</div>
-            <div class="app-modal-sub">Secured by Northbank</div>
+            <div class="app-modal-sub">Secured by AMTOB</div>
           </div>
           <button class="app-modal-close" id="cancelBtn" type="button">Cancel</button>
         </div>
@@ -522,7 +549,7 @@
 
     <script src="/ekyc-sdk.js"></script>
     <script>
-      var BRAND = '#1e40af';
+      var BRAND = '#3f007d';
       var modal = document.getElementById('modal');
       var ekycSdk = null;
       var lastFocus = null;
@@ -615,7 +642,7 @@
           container: '#ekyc',
           configUrl: '/sdk-config.json',
           ...(apiKey ? { apiKey } : {}),
-          branding: { logo_text: 'NB', app_name: 'Northbank', footer_text: 'Secured by Northbank' },
+          branding: { logo_text: 'AM', app_name: 'AMTOB eKYC', footer_text: 'Secured by AMTOB' },
           theme: {
             mode: 'light',
             light: {
@@ -637,8 +664,8 @@
             // closing on the callback replaces it with a bare panel the customer never asked for.
             // The panel below is for when they do close it.
             finished();
-            showResult(true, 'Thanks — you are verified',
-              'Your account is being created. We will email you shortly.', {
+            showResult(true, 'Verified — this is you',
+              'The subscriber is verified. Registration can continue.', {
                 Name: result.name,
                 NID: result.nid,
                 'Date of birth': result.dob,

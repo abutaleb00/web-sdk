@@ -3,6 +3,7 @@
   "minVersion": "1.0.0",
   "languageType": "EN",
   "baseUrl": "/identityverify/",
+  "request_timeout_seconds": 60,
   "auth": {
     "enabled": true,
     "method": "get",
