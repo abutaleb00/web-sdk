@@ -641,6 +641,12 @@
         ekycSdk = EkycSdk.init({
           container: '#ekyc',
           configUrl: '/sdk-config.json',
+          // The deployed config already points at this origin, because the build rewrites it.
+          // The dev server serves public/sdk-config.json unrewritten, with the backend's absolute
+          // URL — which the browser cannot call — so on localhost aim at the dev proxy instead.
+          ...(/^(localhost|127\.0\.0\.1|\[::1\])$/.test(location.hostname)
+            ? { baseUrl: '/identityverify/' }
+            : {}),
           ...(apiKey ? { apiKey } : {}),
           branding: { logo_text: 'AM', app_name: 'AMTOB eKYC', footer_text: 'Secured by AMTOB' },
           theme: {
