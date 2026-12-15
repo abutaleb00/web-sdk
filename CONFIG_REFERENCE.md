@@ -108,6 +108,9 @@ EkycSdk.init({ container: "#ekyc", theme: { light: { brand: { primaryColor: "#7C
       "subtitle": "Capture or upload clear photographs of both sides of your NID card.",
       "btn_text": "Read Card",
       "skip_btn_text": "Enter manually",
+      // false removes the way past the scanner, so the details can only come from a card that
+      // was read and checked — never from a number somebody typed.
+      "allow_manual_entry": false,
       "front_label": "Front side",            // slot headings
       "front_hint": "Photo, name and NID number",
       "back_label": "Back side",
@@ -302,6 +305,8 @@ EkycSdk.init({ container: "#ekyc", theme: { light: { brand: { primaryColor: "#7C
 | Rebrand | `theme.light.brand.primaryColor` (+ `button.backgroundColor` if the button differs) |
 | Always dark | `theme.mode: "dark"` |
 | Skip the scanner, type the NID | `features.enableOcr: false` |
+| Forbid typing the details | `flows.ocr.allow_manual_entry: false` + `flows.nid_info.editable_after_scan: false` |
+| Trim the photograph before reading | `flows.ocr.crop` (`enable`, `auto`, `prompt_on_capture`) |
 | Straight to liveness | `enableOcr: false, enableNid: false, enableWelcome: false` |
 | Scanner only, no server call | `enableFaceMatch: false, submitNidToServer: false` |
 | Add the PIN step | `features.enableSetPin: true` |

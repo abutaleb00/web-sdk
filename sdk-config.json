@@ -58,7 +58,7 @@
       "scan_btn_text": "Scan NID card",
       "rescan_btn_text": "Scan again",
       "api_enabled": true,
-      "editable_after_scan": true,
+      "editable_after_scan": false,
       "locked_label": "Locked",
       "locked_hint": "Read from your card",
       "nid_num": {
@@ -140,6 +140,7 @@
       "subtitle": "Capture or upload clear photographs of both sides of your NID card.",
       "btn_text": "Read Card",
       "skip_btn_text": "Enter manually",
+      "allow_manual_entry": false,
       "modes": [
         "upload",
         "camera"
@@ -148,6 +149,11 @@
       "require_back": true,
       "max_file_mb": 4,
       "gate": "warn",
+      "crop": {
+        "enable": true,
+        "auto": true,
+        "prompt_on_capture": true
+      },
       "debug": "auto",
       "quality": {
         "front": {
