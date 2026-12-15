@@ -158,11 +158,11 @@
       "quality": {
         "front": {
           "minLines": 5,
-          "minMeanConfidence": 0.8
+          "minMeanConfidence": 0.55
         },
         "back": {
           "minLines": 3,
-          "minMeanConfidence": 0.8
+          "minMeanConfidence": 0.55
         }
       },
       "model": {
