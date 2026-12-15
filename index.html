@@ -32,7 +32,7 @@
         --app-shadow-lg: 0 24px 64px -24px rgba(11, 18, 32, 0.35);
       }
       *, *::before, *::after { box-sizing: border-box; }
-      html { scroll-behavior: smooth; }
+      html { scroll-behavior: smooth; -webkit-text-size-adjust: 100%; }
       body {
         margin: 0;
         background: var(--app-bg);
@@ -237,6 +237,42 @@
       .app-f { border: 1px solid var(--app-line); border-radius: 12px; padding: 12px 14px; background: var(--app-bg-2); }
       .app-f-k { font-size: 10.5px; font-weight: 700; letter-spacing: 0.07em; text-transform: uppercase; color: var(--app-ink-3); }
       .app-f-v { font-size: 15px; font-weight: 600; margin-top: 3px; word-break: break-word; }
+
+      /* ── phones ─────────────────────────────────────────────────────────────────────────
+         The grids already collapse, but everything kept its desktop spacing: 72px section
+         padding and 22-28px card padding on a 360px screen is most of the screen spent on
+         margins. The header also carried two buttons beside the wordmark, which do not fit
+         next to each other at that width. */
+      @media (max-width: 760px) {
+        .app-wrap { padding: 0 16px; }
+        .app-header-inner { height: 60px; gap: 12px; }
+        .app-logo { font-size: 16px; }
+        /* The sandbox is a developer's link and it is in the footer. The one button a visitor
+           came for stays. */
+        .app-header-actions .app-btn-quiet { display: none; }
+        .app-hero-grid { padding: 34px 0 30px; gap: 32px; }
+        .app-section { padding: 44px 0; }
+        .app-section-head { margin-bottom: 24px; }
+        .app-card { padding: 18px; }
+        .app-strip { padding: 22px; border-radius: 18px; }
+        .app-faq details { padding: 2px 14px; }
+        .app-result-card { padding: 20px; border-radius: 16px; }
+        .app-footer { padding: 26px 0; }
+        .app-footer-links { margin-left: 0; width: 100%; gap: 14px; }
+      }
+
+      @media (max-width: 480px) {
+        /* Full-width actions: easier to hit with a thumb, and they stop wrapping into a ragged
+           two-line stack of different widths. */
+        .app-cta-row { flex-direction: column; align-items: stretch; }
+        .app-cta-row .app-btn { width: 100%; }
+        .app-h1 { letter-spacing: -1px; }
+        .app-lede { font-size: 16.5px; }
+        .app-trust { gap: 8px 16px; }
+        .app-members { margin-top: 24px; padding-top: 18px; }
+        .app-eyebrow { font-size: 11.5px; }
+        .app-fields { grid-template-columns: 1fr; }
+      }
 
       /* ── modal ──────────────────────────────────────────────────────────────────────────── */
       /* The dialog is exactly as tall as the window and never taller: the flow scrolls inside it
