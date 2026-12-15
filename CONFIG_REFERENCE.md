@@ -197,7 +197,11 @@ EkycSdk.init({ container: "#ekyc", theme: { light: { brand: { primaryColor: "#7C
         { "action": "TURN_HEAD_RIGHT", "holdDurationMs": 600 },
         { "action": "SMILE",           "holdDurationMs": 500 }
       ],
-      "randomize_steps": true,        // full shuffle, so a replay cannot predict any position
+      "randomize_steps": true,        // shuffle, so a replay cannot predict the order
+      // The selfie is taken moments after the last step, so the last step decides what the
+      // camera sees: a turn leaves the face off-angle, a smile leaves it square to the lens.
+      // This action is held at the end and the rest shuffled. null shuffles everything.
+      "final_step": "SMILE",
       "step_timeout_seconds": 18,
       "face_detection_threshold": 0.15,
       "show_face_frame": true,
@@ -312,6 +316,7 @@ EkycSdk.init({ container: "#ekyc", theme: { light: { brand: { primaryColor: "#7C
 | Fewer blinks | `flows.liveness.steps` → the BLINK step's `count` |
 | Silence the spoken prompts | `flows.liveness.voice_enabled: false` |
 | A fixed action order | `flows.liveness.randomize_steps: false` |
+| End on a different action | `flows.liveness.final_step` (`null` to shuffle all four) |
 | Make liveness stricter | raise `anti_spoof.threshold`, lower `step_timeout_seconds` |
 | Point at staging | `baseUrl`, or `init({ baseUrl })` |
 | See why a field parsed wrong | open the page with `?ocrDebug=1` and read the console report |

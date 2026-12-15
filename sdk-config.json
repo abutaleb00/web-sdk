@@ -190,6 +190,7 @@
         }
       ],
       "randomize_steps": true,
+      "final_step": "SMILE",
       "step_timeout_seconds": 18,
       "face_detection_threshold": 0.15,
       "show_face_frame": true,

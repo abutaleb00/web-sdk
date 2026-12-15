@@ -275,12 +275,14 @@
       }
       .app-modal-title { font-weight: 700; font-size: 13.5px; line-height: 1.25; color: var(--app-ink); }
       .app-modal-sub { font-size: 11.5px; line-height: 1.25; color: var(--app-ink-3); }
+      /* Outlined in the brand colour. A white button with a near-white border on a white
+         header is a word, not a control. */
       .app-modal-close {
-        margin-left: auto; flex: none; height: 30px; padding: 0 12px; border-radius: 8px; cursor: pointer;
-        background: #fff; border: 1px solid var(--app-line); color: var(--app-ink-2);
-        font: 600 12.5px/1 inherit;
+        margin-left: auto; flex: none; height: 30px; padding: 0 14px; border-radius: 8px; cursor: pointer;
+        background: transparent; border: 2px solid var(--app-brand); color: var(--app-brand);
+        font: 700 12.5px/1 inherit; transition: background 0.15s ease;
       }
-      .app-modal-close:hover { border-color: var(--app-brand-line); color: var(--app-ink); }
+      .app-modal-close:hover { background: var(--app-brand-soft); }
       /* On a phone every pixel of the overlay is a pixel the flow does not get. */
       @media (max-width: 640px) {
         .app-modal { padding: 0; }
