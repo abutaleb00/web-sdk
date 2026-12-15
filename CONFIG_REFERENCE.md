@@ -189,22 +189,42 @@ EkycSdk.init({ container: "#ekyc", theme: { light: { brand: { primaryColor: "#7C
       "subtitle": "Follow the on-screen prompts to prove you are physically present.",
 
       // The action queue. Same names as the mobile SDK. Reorder, remove, or repeat.
+      // holdDurationMs overrides turn.hold_ms / smile.hold_ms for that one action;
+      // count applies to BLINK only. A per-step "threshold" is not read — see turn/smile below.
       "steps": [
-        { "action": "TURN_HEAD_LEFT",  "count": 1, "threshold": 24 },
-        { "action": "BLINK",           "count": 1, "threshold": 0.18 },
-        { "action": "TURN_HEAD_RIGHT", "count": 1, "threshold": 24 },
-        { "action": "SMILE",           "count": 1, "threshold": 0.75, "holdDurationMs": 500 }
+        { "action": "TURN_HEAD_LEFT",  "holdDurationMs": 600 },
+        { "action": "BLINK",           "count": 3 },
+        { "action": "TURN_HEAD_RIGHT", "holdDurationMs": 600 },
+        { "action": "SMILE",           "holdDurationMs": 500 }
       ],
-      "randomize_steps": true,        // shuffle all but the last, so a replay cannot predict it
+      "randomize_steps": true,        // full shuffle, so a replay cannot predict any position
       "step_timeout_seconds": 18,
       "face_detection_threshold": 0.15,
       "show_face_frame": true,
-      "voice_enabled": false,
+
+      // Spoken prompts, read by the browser's own speech synthesis — no audio files, no network.
+      "voice_enabled": true,
+      "voice_lang": "en-US",
+      "voice_rate": 1,                // 0.5 slow … 2 fast
+
+      // How hard the turn steps are. threshold is the nose offset as a fraction of face width:
+      // lower is a smaller turn. grace_ms is how long the head may wobble out of position before
+      // the hold restarts. calibration_frames × 150 ms is the "hold still" wait before the step.
+      "turn": { "threshold": 0.09, "hold_ms": 600, "grace_ms": 350, "calibration_frames": 10 },
+
+      // Same for the smile. width/lift are measured against the customer's own neutral face, so
+      // lower means a fainter smile counts.
+      "smile": {
+        "width_threshold": 0.022, "lift_threshold": 0.01,
+        "hold_ms": 800, "grace_ms": 350, "calibration_frames": 8
+      },
 
       "anti_spoof": { "enable": true, "threshold": 0.52, "model": "/models/best_model.onnx" },
       "models": {
         "detector_url": "/models/face-mesh-model/model.json",
-        "landmark_url": ""            // empty = tfjs downloads the mesh from its CDN
+        // Host this. Empty makes tfjs fetch the mesh from tfhub.dev, which only redirects to a
+        // short-lived signed Kaggle URL and is the usual reason the step never finishes loading.
+        "landmark_url": "/models/face-mesh-landmark/model.json"
       }
     },
 
@@ -286,6 +306,12 @@ EkycSdk.init({ container: "#ekyc", theme: { light: { brand: { primaryColor: "#7C
 | Front of the card only | `flows.ocr.require_back: false` |
 | Camera only, no uploads | `flows.ocr.modes: ["camera"]` |
 | Two liveness actions instead of four | trim `flows.liveness.steps` |
+| Easier turns | lower `flows.liveness.turn.threshold`, lower `turn.hold_ms` |
+| Easier smile | lower `flows.liveness.smile.width_threshold` and `lift_threshold` |
+| Shorter holds everywhere | `turn.hold_ms`, `smile.hold_ms`, or `steps[].holdDurationMs` |
+| Fewer blinks | `flows.liveness.steps` → the BLINK step's `count` |
+| Silence the spoken prompts | `flows.liveness.voice_enabled: false` |
+| A fixed action order | `flows.liveness.randomize_steps: false` |
 | Make liveness stricter | raise `anti_spoof.threshold`, lower `step_timeout_seconds` |
 | Point at staging | `baseUrl`, or `init({ baseUrl })` |
 | See why a field parsed wrong | open the page with `?ocrDebug=1` and read the console report |
