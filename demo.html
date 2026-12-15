@@ -168,7 +168,12 @@
         color: var(--sb-ink);
         font-size: 12px; font-weight: 700; text-transform: uppercase; letter-spacing: 0.07em;
       }
-      #stage { min-height: 640px; background: #fff; }
+      /* A fixed stage height, and the flow scrolls inside it rather than stretching the column:
+         the SDK measures this container and sizes its screens to match. */
+      #stage {
+        height: min(760px, calc(100vh - 150px)); min-height: 520px;
+        overflow-y: auto; -webkit-overflow-scrolling: touch; background: #fff;
+      }
       .sb-stage-empty {
         min-height: 640px; display: grid; place-content: center; justify-items: center; gap: 12px;
         text-align: center; padding: 32px; background: var(--sb-panel); color: var(--sb-ink-dim);
@@ -194,6 +199,8 @@
         <div class="sb-brand"><span class="sb-mark">eK</span> eKYC Web SDK</div>
         <span class="sb-tag">integration sandbox — plain JavaScript, one global: <code>EkycSdk</code></span>
         <span class="sb-spacer"></span>
+        <a class="sb-pill" href="/integration.html">integration guide →</a>
+        <a class="sb-pill" href="/config.html">config reference →</a>
         <a class="sb-pill" href="/verify.html">sample page →</a>
         <span class="sb-pill" id="sdkStatus">loading…</span>
         <span class="sb-pill" id="configStatus">config —</span>

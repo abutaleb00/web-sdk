@@ -239,15 +239,22 @@
       .app-f-v { font-size: 15px; font-weight: 600; margin-top: 3px; word-break: break-word; }
 
       /* ── modal ──────────────────────────────────────────────────────────────────────────── */
+      /* The dialog is exactly as tall as the window and never taller: the flow scrolls inside it
+         rather than pushing the page behind it out of shape. `position: fixed; inset: 0` rather
+         than a vh height, because vh ignores a mobile browser's collapsing toolbar and fixed
+         positioning does not. */
       .app-modal {
         position: fixed; inset: 0; z-index: 60; display: none;
         background: rgba(8, 14, 26, 0.6); backdrop-filter: blur(4px);
-        padding: 24px 16px; overflow: auto;
+        padding: 16px; overflow: hidden;
       }
-      .app-modal.is-open { display: block; }
-      .app-modal-inner { max-width: 860px; margin: 0 auto; }
+      .app-modal.is-open { display: flex; }
+      .app-modal-inner {
+        width: 100%; max-width: 860px; margin: auto;
+        max-height: 100%; display: flex; flex-direction: column; min-height: 0;
+      }
       .app-modal-bar {
-        display: flex; align-items: center; gap: 12px; padding: 0 4px 14px; color: #fff;
+        flex: none; display: flex; align-items: center; gap: 12px; padding: 0 4px 14px; color: #fff;
       }
       .app-modal-logo {
         width: 30px; height: 30px; border-radius: 9px; display: grid; place-items: center;
@@ -261,7 +268,12 @@
         font: 600 13px/1 inherit;
       }
       .app-modal-close:hover { background: rgba(255, 255, 255, 0.24); }
-      #ekyc { border-radius: 18px; overflow: hidden; background: #fff; box-shadow: var(--app-shadow-lg); }
+      /* min-height: 0 lets a flex child shrink below its content, which is what makes the
+         overflow land here instead of overflowing the dialog. */
+      #ekyc {
+        flex: 1; min-height: 0; overflow-y: auto; -webkit-overflow-scrolling: touch;
+        border-radius: 18px; background: #fff; box-shadow: var(--app-shadow-lg);
+      }
 
       /* ── footer ─────────────────────────────────────────────────────────────────────────── */
       .app-footer { border-top: 1px solid var(--app-line); padding: 34px 0; background: var(--app-bg-2); }
@@ -526,8 +538,8 @@
         <span>AMTOB — Association of Mobile Telecom Operators of Bangladesh. A sample page showing the eKYC Web SDK.</span>
         <span class="app-footer-links">
           <a href="/demo.html">Developer sandbox</a>
-          <a href="/SDK_INTEGRATION.md">Integration guide</a>
-          <a href="/CONFIG_REFERENCE.md">Config reference</a>
+          <a href="/integration.html">Integration guide</a>
+          <a href="/config.html">Config reference</a>
         </span>
       </div>
     </footer>
@@ -649,6 +661,10 @@
             : {}),
           ...(apiKey ? { apiKey } : {}),
           branding: { logo_text: 'AM', app_name: 'AMTOB eKYC', footer_text: 'Secured by AMTOB' },
+          // The config API answers voice_enabled:false, and a remote document outranks the file
+          // served beside this page. What init() passes outranks both, which is where a host
+          // states what it actually wants.
+          flows: { liveness: { voice_enabled: true } },
           theme: {
             mode: 'light',
             light: {

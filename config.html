@@ -1,0 +1,482 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta name="theme-color" content="#3f007d" />
+    <meta name="description" content="Config reference for the AMTOB eKYC Web SDK." />
+    <title>Config reference — AMTOB eKYC Web SDK</title>
+    <style>
+:root{
+  --brand:#3f007d;--brand-dark:#2b0056;--brand-soft:#f5edfc;--brand-line:#dcc6f2;
+  --ink:#0b1220;--ink-2:#334155;--ink-3:#64748b;--line:#e5e9f2;--bg:#fff;--bg-2:#f8fafc;
+  --code-bg:#1a1030;--code-ink:#e9e3f5;
+}
+*,*::before,*::after{box-sizing:border-box;}
+html{scroll-behavior:smooth;scroll-padding-top:88px;}
+body{margin:0;background:var(--bg);color:var(--ink);
+  font:16px/1.65 system-ui,-apple-system,"Segoe UI",Roboto,"Helvetica Neue",Arial,sans-serif;
+  -webkit-font-smoothing:antialiased;}
+
+/* header */
+.hdr{position:sticky;top:0;z-index:40;background:rgba(255,255,255,.88);
+  backdrop-filter:saturate(140%) blur(10px);border-bottom:1px solid var(--line);}
+.hdr-in{display:flex;align-items:center;gap:22px;height:64px;max-width:1280px;margin:0 auto;padding:0 20px;}
+.logo{display:flex;align-items:center;gap:10px;font-weight:800;font-size:16px;letter-spacing:-.3px;
+  color:inherit;text-decoration:none;white-space:nowrap;}
+.logo i{width:32px;height:32px;border-radius:10px;display:grid;place-items:center;color:#fff;font-style:normal;
+  font-size:12px;font-weight:800;background:linear-gradient(140deg,var(--brand),#6b21a8);}
+.tabs{display:flex;gap:4px;margin-left:6px;}
+.tabs a{padding:7px 13px;border-radius:9px;font-size:14px;font-weight:600;color:var(--ink-2);text-decoration:none;}
+.tabs a:hover{background:var(--bg-2);color:var(--ink);}
+.tabs a[aria-current]{background:var(--brand-soft);color:var(--brand);}
+.hdr-end{margin-left:auto;display:flex;gap:8px;}
+.hdr-end a{padding:7px 13px;border-radius:9px;border:1px solid var(--line);font-size:13.5px;
+  font-weight:600;color:var(--ink);text-decoration:none;white-space:nowrap;}
+.hdr-end a:hover{border-color:var(--brand-line);}
+@media(max-width:820px){.tabs a{padding:7px 9px;font-size:13px;}.hdr-end{display:none;}}
+
+/* shell */
+.shell{display:grid;grid-template-columns:260px minmax(0,1fr);gap:48px;
+  max-width:1280px;margin:0 auto;padding:40px 20px 96px;}
+@media(max-width:1000px){.shell{grid-template-columns:1fr;gap:0;padding-top:28px;}}
+
+/* contents */
+.toc{position:sticky;top:88px;align-self:start;max-height:calc(100vh - 110px);overflow:auto;}
+.toc-h{font-size:11px;font-weight:800;letter-spacing:.1em;text-transform:uppercase;
+  color:var(--ink-3);margin-bottom:12px;}
+.toc a{display:block;padding:5px 12px;border-left:2px solid var(--line);font-size:13.5px;
+  color:var(--ink-2);text-decoration:none;}
+.toc a:hover{color:var(--brand);border-left-color:var(--brand-line);}
+.toc a.lvl3{padding-left:24px;font-size:13px;color:var(--ink-3);}
+.toc a.on{color:var(--brand);border-left-color:var(--brand);font-weight:650;background:var(--brand-soft);}
+@media(max-width:1000px){
+  .toc{position:static;max-height:none;margin-bottom:32px;padding-bottom:24px;border-bottom:1px solid var(--line);}
+  .toc-list{display:flex;flex-wrap:wrap;gap:6px;}
+  .toc a{border-left:0;border:1px solid var(--line);border-radius:999px;padding:5px 12px;}
+  .toc a.lvl3{display:none;}
+}
+
+/* prose */
+.doc{min-width:0;}
+.doc h1{font-size:clamp(28px,4vw,40px);line-height:1.12;letter-spacing:-1.2px;margin:0 0 28px;}
+.doc h2{font-size:25px;letter-spacing:-.6px;margin:52px 0 16px;padding-top:18px;border-top:1px solid var(--line);}
+.doc h3{font-size:18.5px;letter-spacing:-.3px;margin:34px 0 12px;}
+.doc h4{font-size:15.5px;margin:24px 0 10px;color:var(--ink-2);}
+.doc h1:first-child{margin-top:0;}
+.doc h2:first-of-type{border-top:0;padding-top:0;}
+.doc p{margin:0 0 16px;color:var(--ink-2);}
+.doc a{color:var(--brand);text-decoration:underline;text-underline-offset:2px;}
+.doc ul,.doc ol{margin:0 0 18px;padding-left:22px;color:var(--ink-2);}
+.doc li{margin-bottom:7px;}
+.doc hr{border:0;border-top:1px solid var(--line);margin:40px 0;}
+.doc strong{color:var(--ink);font-weight:700;}
+.anchor{margin-left:10px;color:var(--brand-line);text-decoration:none;font-weight:600;opacity:0;transition:opacity .15s;}
+h2:hover .anchor,h3:hover .anchor,h4:hover .anchor{opacity:1;}
+
+/* inline code */
+.doc :not(pre)>code{font:600 13px/1.5 ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;
+  background:var(--brand-soft);color:var(--brand-dark);border:1px solid var(--brand-line);
+  border-radius:6px;padding:1.5px 5px;white-space:nowrap;}
+.doc td code,.doc th code{white-space:normal;}
+
+/* code blocks */
+figure.code{position:relative;margin:0 0 22px;border-radius:14px;background:var(--code-bg);
+  box-shadow:0 18px 40px -26px rgba(11,18,32,.6);overflow:hidden;}
+figure.code::before{content:attr(data-lang);position:absolute;top:10px;left:16px;font:700 10.5px/1 ui-monospace,monospace;
+  letter-spacing:.1em;text-transform:uppercase;color:#9a86c4;}
+figure.code[data-lang]>pre{padding-top:34px;}
+figure.code pre{margin:0;padding:18px 18px;overflow-x:auto;}
+figure.code code{font:13px/1.65 ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;color:var(--code-ink);}
+.copy{position:absolute;top:8px;right:8px;z-index:2;padding:5px 11px;border-radius:8px;cursor:pointer;
+  border:1px solid rgba(255,255,255,.18);background:rgba(255,255,255,.08);color:#d9cff0;
+  font:600 11.5px/1 inherit;opacity:0;transition:opacity .15s,background .15s;}
+figure.code:hover .copy,.copy:focus-visible{opacity:1;}
+.copy:hover{background:rgba(255,255,255,.16);}
+.copy[data-done]{opacity:1;background:#0a7c55;border-color:#0a7c55;color:#fff;}
+.c{color:#8f7fb8;font-style:italic;}
+.s{color:#9ae6b4;}
+.k{color:#c4b5fd;}
+.b{color:#f0abfc;}
+.kw{color:#f9a8d4;}
+.n{color:#fcd34d;}
+
+/* tables */
+.table-wrap{overflow-x:auto;margin:0 0 22px;border:1px solid var(--line);border-radius:12px;}
+table{border-collapse:collapse;width:100%;font-size:14px;}
+th,td{text-align:left;padding:11px 14px;border-bottom:1px solid var(--line);vertical-align:top;}
+th{background:var(--bg-2);font-weight:700;font-size:12.5px;letter-spacing:.03em;
+  text-transform:uppercase;color:var(--ink-3);white-space:nowrap;}
+tr:last-child td{border-bottom:0;}
+td{color:var(--ink-2);}
+
+.foot{border-top:1px solid var(--line);background:var(--bg-2);}
+.foot-in{max-width:1280px;margin:0 auto;padding:22px 20px;display:flex;flex-wrap:wrap;gap:16px;
+  font-size:13.5px;color:var(--ink-3);}
+.foot a{color:var(--ink-2);}
+</style>
+  </head>
+  <body>
+    <header class="hdr">
+      <div class="hdr-in">
+        <a class="logo" href="/"><i>AM</i> AMTOB eKYC</a>
+        <nav class="tabs"><a href="integration.html">Integration guide</a><a href="config.html" aria-current="page">Config reference</a></nav>
+        <div class="hdr-end">
+          <a href="/demo.html">Sandbox</a>
+          <a href="/">Live demo</a>
+        </div>
+      </div>
+    </header>
+
+    <div class="shell">
+      <nav class="toc" aria-label="On this page">
+        <div class="toc-h">On this page</div>
+        <div class="toc-list"><a class="" href="#the-whole-document">The whole document</a><a class="" href="#recipes">Recipes</a><a class="" href="#notes">Notes</a></div>
+      </nav>
+      <main class="doc"><h1 id="sdk-config-json-the-complete-format">sdk-config.json — the complete format<a class="anchor" href="#sdk-config-json-the-complete-format" aria-label="Link to this section">#</a></h1>
+<p>One JSON document drives the whole SDK: which screens run and in what order, every label and message, which fields exist and whether they can be edited, the liveness actions, the API endpoints, and every colour. Nothing listed here is hard-coded in the code.</p>
+<p>Where it is read from, later layers winning over earlier ones:</p>
+<ol>
+<li><code>src/config/sdk-config.json</code> — bundled into the build, so the SDK always has a complete config</li>
+<li><code>&lt;origin&gt;/sdk-config.json</code> — the hosted copy; edit and reload, no rebuild</li>
+<li>the UI-config API (<code>apis.ui_config</code>) — only when <code>features.useRemoteConfig</code> is <code>true</code></li>
+<li>whatever the host passes to <code>EkycSdk.init({ config })</code> or its shortcuts</li>
+</ol>
+<p>Merging is per key and recursive, so a layer only has to carry what it changes:</p>
+<figure class="code" data-lang="js"><button class="copy" type="button" aria-label="Copy this code">Copy</button><pre><code>EkycSdk.init({ container: <span class="s">&quot;#ekyc&quot;</span>, theme: { light: { brand: { primaryColor: <span class="s">&quot;#7C3AED&quot;</span> } } } });
+<span class="c">// everything else stays as the file had it</span></code></pre></figure>
+<hr />
+<h2 id="the-whole-document">The whole document<a class="anchor" href="#the-whole-document" aria-label="Link to this section">#</a></h2>
+<figure class="code" data-lang="jsonc"><button class="copy" type="button" aria-label="Copy this code">Copy</button><pre><code>{
+  <span class="c">// Identification — shown in logs, useful when a config is served per environment.</span>
+  <span class="k">&quot;configVersion&quot;:</span> <span class="s">&quot;web-2026.12.14.01&quot;</span>,
+  <span class="k">&quot;minVersion&quot;:</span> <span class="s">&quot;1.0.0&quot;</span>,
+  <span class="k">&quot;languageType&quot;:</span> <span class="s">&quot;EN&quot;</span>,
+
+  <span class="c">// ── backend ───────────────────────────────────────────────────────────────────────────────</span>
+  <span class="c">// A path in `apis` is resolved against baseUrl. A full https:// URL there is used as-is, so a</span>
+  <span class="c">// single endpoint can live on another host.</span>
+  <span class="k">&quot;baseUrl&quot;:</span> <span class="s">&quot;https://testidentity.digitalsignature.com.bd:7000/identityverify/&quot;</span>,
+
+  <span class="k">&quot;apis&quot;:</span> {
+    <span class="k">&quot;auth_token&quot;:</span> <span class="s">&quot;auth/token&quot;</span>,                        <span class="c">// only when the SDK fetches its own token</span>
+    <span class="k">&quot;ui_config&quot;:</span> <span class="s">&quot;api/v9/web-config&quot;</span>,               <span class="c">// only when features.useRemoteConfig</span>
+    <span class="k">&quot;nid_submit&quot;:</span> <span class="s">&quot;api/v9/nid-face-verification&quot;</span>,      <span class="c">// Step 1 confirm</span>
+    <span class="k">&quot;face_match&quot;:</span> <span class="s">&quot;api/v9/nid-face-verification&quot;</span>,      <span class="c">// Step 5 liveness result</span>
+    <span class="k">&quot;set_pin&quot;:</span> <span class="s">&quot;api/sdk-set-pin&quot;</span>,
+    <span class="k">&quot;file_upload&quot;:</span> <span class="s">&quot;api/sdk-file-upload&quot;</span>,              <span class="c">// carried for parity; no web screen yet</span>
+    <span class="k">&quot;dynamic_form&quot;:</span> <span class="s">&quot;api/sdk-dynamic-form/submit&quot;</span>,     <span class="c">// carried for parity; no web screen yet</span>
+    <span class="k">&quot;personal_info&quot;:</span> <span class="s">&quot;api/v9/sdk-lookups/personal-info&quot;</span>,
+    <span class="k">&quot;address_lookup&quot;:</span> <span class="s">&quot;api/v9/sdk-lookups/address&quot;</span>
+  },
+
+  <span class="c">// Client credentials, used ONLY when the host passes no apiKey. In production your backend</span>
+  <span class="c">// should fetch the token (Step 3) and hand it to init({ apiKey }), so no secret ships in a page.</span>
+  <span class="k">&quot;auth&quot;:</span> {
+    <span class="k">&quot;clientId&quot;:</span> <span class="s">&quot;…&quot;</span>,
+    <span class="k">&quot;clientSecret&quot;:</span> <span class="s">&quot;…&quot;</span>,
+    <span class="k">&quot;msisdn&quot;:</span> <span class="s">&quot;8801925325050&quot;</span>,
+
+    <span class="c">// The request shape differs per backend. This is the partner-token endpoint of the</span>
+    <span class="c">// integration document: GET, credentials as headers, token nested under data.</span>
+    <span class="k">&quot;enabled&quot;:</span> <span class="b">true</span>,                 <span class="c">// false = never try; demand a host token</span>
+    <span class="k">&quot;method&quot;:</span> <span class="s">&quot;get&quot;</span>,                <span class="c">// or &quot;post&quot;</span>
+    <span class="k">&quot;credentials_in&quot;:</span> <span class="s">&quot;headers&quot;</span>,    <span class="c">// &quot;headers&quot; | &quot;body&quot; | &quot;query&quot;</span>
+    <span class="k">&quot;header_names&quot;:</span> {                <span class="c">// config key -&gt; the header the backend wants</span>
+      <span class="k">&quot;clientId&quot;:</span> <span class="s">&quot;client-id&quot;</span>,
+      <span class="k">&quot;clientSecret&quot;:</span> <span class="s">&quot;client-secret&quot;</span>
+    },                               <span class="c">// when present, ONLY these keys are sent</span>
+    <span class="k">&quot;form&quot;:</span> <span class="b">false</span>,                   <span class="c">// body mode only: form-encoded instead of JSON</span>
+    <span class="k">&quot;headers&quot;:</span> {},                   <span class="c">// any extra headers</span>
+    <span class="k">&quot;token_field&quot;:</span> <span class="s">&quot;token&quot;</span>,         <span class="c">// where the token sits (payload or payload.data)</span>
+    <span class="k">&quot;expires_field&quot;:</span> <span class="s">&quot;expiry&quot;</span>       <span class="c">// a Unix timestamp or a duration in seconds — both work</span>
+  },
+
+  <span class="c">// ── branding (the loading screen, and anywhere the product is named) ──────────────────────</span>
+  <span class="k">&quot;branding&quot;:</span> {
+    <span class="k">&quot;logo_url&quot;:</span> <span class="s">&quot;&quot;</span>,                        <span class="c">// an image; falls back to the wordmark below</span>
+    <span class="k">&quot;logo_text&quot;:</span> <span class="s">&quot;eKYC&quot;</span>,
+    <span class="k">&quot;app_name&quot;:</span> <span class="s">&quot;Identity Verification&quot;</span>,
+    <span class="k">&quot;footer_text&quot;:</span> <span class="s">&quot;Secured end-to-end&quot;</span>,
+    <span class="k">&quot;show_footer&quot;:</span> <span class="b">true</span>
+  },
+
+  <span class="c">// ── which screens run, and in what order ──────────────────────────────────────────────────</span>
+  <span class="c">// Order is fixed: welcome → nid_scan → nid_info → liveness → pin_setup → result.</span>
+  <span class="c">// A screen appears only when its feature is on, so these flags are the whole flow control.</span>
+  <span class="k">&quot;features&quot;:</span> {
+    <span class="k">&quot;useRemoteConfig&quot;:</span> <span class="b">false</span>,     <span class="c">// pull and merge apis.ui_config at start-up</span>
+    <span class="k">&quot;enableWelcome&quot;:</span> <span class="b">true</span>,
+    <span class="k">&quot;enableOcr&quot;:</span> <span class="b">true</span>,            <span class="c">// the card scanner — comes BEFORE the form</span>
+    <span class="k">&quot;enableNid&quot;:</span> <span class="b">true</span>,            <span class="c">// the NID details form (review after a scan, or manual entry)</span>
+    <span class="k">&quot;enableFaceMatch&quot;:</span> <span class="b">true</span>,      <span class="c">// liveness</span>
+    <span class="k">&quot;enableSetPin&quot;:</span> <span class="b">false</span>,
+    <span class="k">&quot;enableResultScreen&quot;:</span> <span class="b">true</span>,
+    <span class="k">&quot;submitNidToServer&quot;:</span> <span class="b">true</span>     <span class="c">// false = collect only, never call nid_submit</span>
+  },
+
+  <span class="k">&quot;flows&quot;:</span> {
+    <span class="c">// ── welcome ─────────────────────────────────────────────────────────────────────────────</span>
+    <span class="k">&quot;welcome&quot;:</span> {
+      <span class="k">&quot;screen_id&quot;:</span> <span class="s">&quot;welcome&quot;</span>,
+      <span class="k">&quot;title&quot;:</span> <span class="s">&quot;Identity Verification&quot;</span>,
+      <span class="k">&quot;subtitle&quot;:</span> <span class="s">&quot;Keep your NID card ready and make sure you are in a well-lit place.&quot;</span>,
+      <span class="k">&quot;btn_text&quot;:</span> <span class="s">&quot;Start Verification&quot;</span>,
+      <span class="k">&quot;requirements_text&quot;:</span> <span class="s">&quot;Keep your NID card to hand, hold the camera steady…&quot;</span>
+    },
+
+    <span class="c">// ── the card scanner ────────────────────────────────────────────────────────────────────</span>
+    <span class="k">&quot;ocr&quot;:</span> {
+      <span class="k">&quot;screen_id&quot;:</span> <span class="s">&quot;nid_scan&quot;</span>,
+      <span class="k">&quot;title&quot;:</span> <span class="s">&quot;Scan Your NID&quot;</span>,
+      <span class="k">&quot;subtitle&quot;:</span> <span class="s">&quot;Capture or upload clear photographs of both sides of your NID card.&quot;</span>,
+      <span class="k">&quot;btn_text&quot;:</span> <span class="s">&quot;Read Card&quot;</span>,
+      <span class="k">&quot;skip_btn_text&quot;:</span> <span class="s">&quot;Enter manually&quot;</span>,
+      <span class="k">&quot;front_label&quot;:</span> <span class="s">&quot;Front side&quot;</span>,            <span class="c">// slot headings</span>
+      <span class="k">&quot;front_hint&quot;:</span> <span class="s">&quot;Photo, name and NID number&quot;</span>,
+      <span class="k">&quot;back_label&quot;:</span> <span class="s">&quot;Back side&quot;</span>,
+      <span class="k">&quot;back_hint&quot;:</span> <span class="s">&quot;Address and barcode&quot;</span>,
+      <span class="k">&quot;tips_title&quot;:</span> <span class="s">&quot;For the best read&quot;</span>,
+      <span class="k">&quot;tips_light&quot;:</span> <span class="s">&quot;Lay the card on a flat surface in even light…&quot;</span>,
+      <span class="k">&quot;tips_steady&quot;:</span> <span class="s">&quot;Hold steady so the printed lines stay sharp…&quot;</span>,
+
+      <span class="k">&quot;modes&quot;:</span> [<span class="s">&quot;upload&quot;</span>, <span class="s">&quot;camera&quot;</span>],          <span class="c">// drop one to show a single mode</span>
+      <span class="k">&quot;default_mode&quot;:</span> <span class="s">&quot;upload&quot;</span>,
+      <span class="k">&quot;require_back&quot;:</span> <span class="b">true</span>,                   <span class="c">// false = the front alone is enough</span>
+      <span class="k">&quot;max_file_mb&quot;:</span> <span class="n">4</span>,
+      <span class="k">&quot;gate&quot;:</span> <span class="s">&quot;warn&quot;</span>,                         <span class="c">// &quot;warn&quot; hints and lets the customer continue</span>
+      <span class="k">&quot;debug&quot;:</span> <span class="s">&quot;auto&quot;</span>,                        <span class="c">// &quot;auto&quot; = localhost, or any host with ?ocrDebug=1</span>
+
+      <span class="c">// Retake hints: below either floor the customer is told to take the photo again.</span>
+      <span class="k">&quot;quality&quot;:</span> {
+        <span class="k">&quot;front&quot;:</span> { <span class="k">&quot;minLines&quot;:</span> <span class="n">5</span>, <span class="k">&quot;minMeanConfidence&quot;:</span> <span class="n">0.8</span> },
+        <span class="k">&quot;back&quot;:</span>  { <span class="k">&quot;minLines&quot;:</span> <span class="n">3</span>, <span class="k">&quot;minMeanConfidence&quot;:</span> <span class="n">0.8</span> }
+      },
+
+      <span class="c">// Where the on-device reader loads from, and how hard it works.</span>
+      <span class="k">&quot;model&quot;:</span> {
+        <span class="k">&quot;modelBase&quot;:</span> <span class="s">&quot;/nid-ocr/v0097/&quot;</span>,
+        <span class="k">&quot;modelFile&quot;:</span> <span class="s">&quot;nid-ocr-fp16.onnx&quot;</span>,
+        <span class="k">&quot;wasmPaths&quot;:</span> <span class="s">&quot;/ort/&quot;</span>,
+        <span class="k">&quot;maxLongSide&quot;:</span> <span class="n">1600</span>,                  <span class="c">// the photo is shrunk to this before reading</span>
+        <span class="k">&quot;batchSize&quot;:</span> <span class="n">8</span>                        <span class="c">// 0 = one call for the whole card</span>
+      }
+    },
+
+    <span class="c">// ── the NID details form ────────────────────────────────────────────────────────────────</span>
+    <span class="k">&quot;nid_info&quot;:</span> {
+      <span class="k">&quot;screen_id&quot;:</span> <span class="s">&quot;nid_info&quot;</span>,
+      <span class="k">&quot;title&quot;:</span> <span class="s">&quot;NID Information&quot;</span>,
+      <span class="k">&quot;subtitle&quot;:</span> <span class="s">&quot;Enter the details exactly as printed on your NID card.&quot;</span>,
+      <span class="k">&quot;btn_text&quot;:</span> <span class="s">&quot;Submit&quot;</span>,
+      <span class="k">&quot;scan_btn_text&quot;:</span> <span class="s">&quot;Scan NID card&quot;</span>,
+      <span class="k">&quot;rescan_btn_text&quot;:</span> <span class="s">&quot;Scan again&quot;</span>,
+      <span class="k">&quot;submitting_title&quot;:</span> <span class="s">&quot;Verifying your identity…&quot;</span>,
+      <span class="k">&quot;submitting_subtitle&quot;:</span> <span class="s">&quot;Checking your details against the national register.&quot;</span>,
+      <span class="k">&quot;api_enabled&quot;:</span> <span class="b">true</span>,                    <span class="c">// false = do not call nid_submit from this screen</span>
+
+      <span class="c">// Editability, most specific wins:</span>
+      <span class="c">//   &lt;field&gt;.editable_after_scan  →  &lt;this&gt;  →  &lt;field&gt;.editable</span>
+      <span class="k">&quot;editable_after_scan&quot;:</span> <span class="b">true</span>,            <span class="c">// false = lock everything the scanner filled</span>
+      <span class="k">&quot;locked_label&quot;:</span> <span class="s">&quot;Locked&quot;</span>,
+      <span class="k">&quot;locked_hint&quot;:</span> <span class="s">&quot;Read from your card&quot;</span>,
+
+      <span class="c">// Every field takes the same shape. Remove one, or set enable/visible false, and it is gone.</span>
+      <span class="k">&quot;nid_num&quot;:</span> {
+        <span class="k">&quot;enable&quot;:</span> <span class="b">true</span>,          <span class="c">// false = not part of the flow at all</span>
+        <span class="k">&quot;visible&quot;:</span> <span class="b">true</span>,         <span class="c">// false = kept in the data, hidden from the customer</span>
+        <span class="k">&quot;editable&quot;:</span> <span class="b">true</span>,        <span class="c">// false = always read-only</span>
+        <span class="k">&quot;editable_after_scan&quot;:</span> <span class="b">true</span>,   <span class="c">// optional per-field override of the flow-level switch</span>
+        <span class="k">&quot;required&quot;:</span> <span class="b">true</span>,
+        <span class="k">&quot;label&quot;:</span> <span class="s">&quot;NID Number&quot;</span>,
+        <span class="k">&quot;hint&quot;:</span> <span class="s">&quot;10, 13 or 17 digits&quot;</span>,
+        <span class="k">&quot;digit_only&quot;:</span> <span class="b">true</span>,
+        <span class="k">&quot;max_length&quot;:</span> <span class="n">17</span>,
+        <span class="k">&quot;multiline&quot;:</span> <span class="b">false</span>,
+        <span class="k">&quot;rules&quot;:</span> [               <span class="c">// regex + the message shown when it fails</span>
+          { <span class="k">&quot;rule&quot;:</span> <span class="s">&quot;^\\d{10}$|^\\d{13}$|^\\d{17}$&quot;</span>, <span class="k">&quot;description&quot;:</span> <span class="s">&quot;NID must be 10, 13 or 17 digits&quot;</span> }
+        ],
+        <span class="k">&quot;error_message&quot;:</span> <span class="s">&quot;Please enter your NID number&quot;</span>
+      },
+      <span class="k">&quot;dob&quot;:</span>          { <span class="k">&quot;…&quot;:</span> <span class="s">&quot;same shape&quot;</span> },
+      <span class="k">&quot;eng_name&quot;:</span>     { <span class="k">&quot;…&quot;:</span> <span class="s">&quot;same shape&quot;</span> },
+      <span class="k">&quot;bn_name&quot;:</span>      { <span class="k">&quot;…&quot;:</span> <span class="s">&quot;same shape&quot;</span> },
+      <span class="k">&quot;father_name&quot;:</span>  { <span class="k">&quot;…&quot;:</span> <span class="s">&quot;same shape&quot;</span> },
+      <span class="k">&quot;mother_name&quot;:</span>  { <span class="k">&quot;…&quot;:</span> <span class="s">&quot;same shape&quot;</span> },
+      <span class="k">&quot;address&quot;:</span>      { <span class="k">&quot;…&quot;:</span> <span class="s">&quot;same shape, with multiline: true&quot;</span> }
+    },
+
+    <span class="c">// ── liveness ────────────────────────────────────────────────────────────────────────────</span>
+    <span class="k">&quot;liveness&quot;:</span> {
+      <span class="k">&quot;screen_id&quot;:</span> <span class="s">&quot;liveness&quot;</span>,
+      <span class="k">&quot;screen_title&quot;:</span> <span class="s">&quot;Capture Selfie&quot;</span>,
+      <span class="k">&quot;subtitle&quot;:</span> <span class="s">&quot;Follow the on-screen prompts to prove you are physically present.&quot;</span>,
+
+      <span class="c">// The action queue. Same names as the mobile SDK. Reorder, remove, or repeat.</span>
+      <span class="c">// holdDurationMs overrides turn.hold_ms / smile.hold_ms for that one action;</span>
+      <span class="c">// count applies to BLINK only. A per-step &quot;threshold&quot; is not read — see turn/smile below.</span>
+      <span class="k">&quot;steps&quot;:</span> [
+        { <span class="k">&quot;action&quot;:</span> <span class="s">&quot;TURN_HEAD_LEFT&quot;</span>,  <span class="k">&quot;holdDurationMs&quot;:</span> <span class="n">600</span> },
+        { <span class="k">&quot;action&quot;:</span> <span class="s">&quot;BLINK&quot;</span>,           <span class="k">&quot;count&quot;:</span> <span class="n">3</span> },
+        { <span class="k">&quot;action&quot;:</span> <span class="s">&quot;TURN_HEAD_RIGHT&quot;</span>, <span class="k">&quot;holdDurationMs&quot;:</span> <span class="n">600</span> },
+        { <span class="k">&quot;action&quot;:</span> <span class="s">&quot;SMILE&quot;</span>,           <span class="k">&quot;holdDurationMs&quot;:</span> <span class="n">500</span> }
+      ],
+      <span class="k">&quot;randomize_steps&quot;:</span> <span class="b">true</span>,        <span class="c">// full shuffle, so a replay cannot predict any position</span>
+      <span class="k">&quot;step_timeout_seconds&quot;:</span> <span class="n">18</span>,
+      <span class="k">&quot;face_detection_threshold&quot;:</span> <span class="n">0.15</span>,
+      <span class="k">&quot;show_face_frame&quot;:</span> <span class="b">true</span>,
+
+      <span class="c">// Spoken prompts, read by the browser's own speech synthesis — no audio files, no network.</span>
+      <span class="k">&quot;voice_enabled&quot;:</span> <span class="b">true</span>,
+      <span class="k">&quot;voice_lang&quot;:</span> <span class="s">&quot;en-US&quot;</span>,
+      <span class="k">&quot;voice_rate&quot;:</span> <span class="n">1</span>,                <span class="c">// 0.5 slow … 2 fast</span>
+
+      <span class="c">// How hard the turn steps are. threshold is the nose offset as a fraction of face width:</span>
+      <span class="c">// lower is a smaller turn. grace_ms is how long the head may wobble out of position before</span>
+      <span class="c">// the hold restarts. calibration_frames × 150 ms is the &quot;hold still&quot; wait before the step.</span>
+      <span class="k">&quot;turn&quot;:</span> { <span class="k">&quot;threshold&quot;:</span> <span class="n">0.09</span>, <span class="k">&quot;hold_ms&quot;:</span> <span class="n">600</span>, <span class="k">&quot;grace_ms&quot;:</span> <span class="n">350</span>, <span class="k">&quot;calibration_frames&quot;:</span> <span class="n">10</span> },
+
+      <span class="c">// Same for the smile. width/lift are measured against the customer's own neutral face, so</span>
+      <span class="c">// lower means a fainter smile counts.</span>
+      <span class="k">&quot;smile&quot;:</span> {
+        <span class="k">&quot;width_threshold&quot;:</span> <span class="n">0.022</span>, <span class="k">&quot;lift_threshold&quot;:</span> <span class="n">0.01</span>,
+        <span class="k">&quot;hold_ms&quot;:</span> <span class="n">800</span>, <span class="k">&quot;grace_ms&quot;:</span> <span class="n">350</span>, <span class="k">&quot;calibration_frames&quot;:</span> <span class="n">8</span>
+      },
+
+      <span class="k">&quot;anti_spoof&quot;:</span> { <span class="k">&quot;enable&quot;:</span> <span class="b">true</span>, <span class="k">&quot;threshold&quot;:</span> <span class="n">0.52</span>, <span class="k">&quot;model&quot;:</span> <span class="s">&quot;/models/best_model.onnx&quot;</span> },
+      <span class="k">&quot;models&quot;:</span> {
+        <span class="k">&quot;detector_url&quot;:</span> <span class="s">&quot;/models/face-mesh-model/model.json&quot;</span>,
+        <span class="c">// Host this. Empty makes tfjs fetch the mesh from tfhub.dev, which only redirects to a</span>
+        <span class="c">// short-lived signed Kaggle URL and is the usual reason the step never finishes loading.</span>
+        <span class="k">&quot;landmark_url&quot;:</span> <span class="s">&quot;/models/face-mesh-landmark/model.json&quot;</span>
+      }
+    },
+
+    <span class="c">// ── PIN (only when features.enableSetPin) ───────────────────────────────────────────────</span>
+    <span class="k">&quot;set_pin&quot;:</span> {
+      <span class="k">&quot;screen_id&quot;:</span> <span class="s">&quot;set_pin&quot;</span>,
+      <span class="k">&quot;title&quot;:</span> <span class="s">&quot;Create Security PIN&quot;</span>,
+      <span class="k">&quot;subtitle&quot;:</span> <span class="s">&quot;Set a PIN to finish your verification securely.&quot;</span>,
+      <span class="k">&quot;submit_text&quot;:</span> <span class="s">&quot;Set PIN&quot;</span>,
+      <span class="k">&quot;digit_only&quot;:</span> <span class="b">true</span>,
+      <span class="k">&quot;max_length&quot;:</span> <span class="n">5</span>,
+      <span class="k">&quot;require_confirmation&quot;:</span> <span class="b">true</span>,
+      <span class="k">&quot;api_enabled&quot;:</span> <span class="b">true</span>,
+      <span class="k">&quot;rules&quot;:</span> [
+        { <span class="k">&quot;rule&quot;:</span> <span class="s">&quot;^\\d{5}$&quot;</span>, <span class="k">&quot;description&quot;:</span> <span class="s">&quot;PIN must be 5 digits&quot;</span>, <span class="k">&quot;viewAsInstruction&quot;:</span> <span class="b">true</span> }
+      ]
+    },
+
+    <span class="c">// ── result ──────────────────────────────────────────────────────────────────────────────</span>
+    <span class="k">&quot;result&quot;:</span> {
+      <span class="k">&quot;screen_id&quot;:</span> <span class="s">&quot;result&quot;</span>,
+      <span class="k">&quot;title&quot;:</span> <span class="s">&quot;Verification Complete&quot;</span>,
+      <span class="k">&quot;subtitle&quot;:</span> <span class="s">&quot;Your identity has been verified successfully.&quot;</span>,
+      <span class="k">&quot;btn_text&quot;:</span> <span class="s">&quot;Done&quot;</span>
+    }
+  },
+
+  <span class="c">// ── colours ───────────────────────────────────────────────────────────────────────────────</span>
+  <span class="c">// Same blocks as the mobile theme. Each becomes a CSS custom property on the SDK's root element;</span>
+  <span class="c">// shades the JSON does not carry (hover tints, muted text, disabled fills) are derived, so</span>
+  <span class="c">// changing brand.primaryColor alone rebrands the whole flow.</span>
+  <span class="k">&quot;theme&quot;:</span> {
+    <span class="k">&quot;mode&quot;:</span> <span class="s">&quot;system&quot;</span>,                 <span class="c">// &quot;light&quot; | &quot;dark&quot; | &quot;system&quot;</span>
+    <span class="k">&quot;light&quot;:</span> {
+      <span class="k">&quot;brand&quot;:</span>    { <span class="k">&quot;primaryColor&quot;:</span> <span class="s">&quot;#1E40AF&quot;</span>, <span class="k">&quot;onPrimaryColor&quot;:</span> <span class="s">&quot;#FFFFFF&quot;</span> },
+      <span class="k">&quot;button&quot;:</span>   { <span class="k">&quot;backgroundColor&quot;:</span> <span class="s">&quot;#1E40AF&quot;</span>, <span class="k">&quot;textColor&quot;:</span> <span class="s">&quot;#FFFFFF&quot;</span> },
+      <span class="k">&quot;input&quot;:</span> {
+        <span class="k">&quot;backgroundColor&quot;:</span> <span class="s">&quot;#FFFFFF&quot;</span>, <span class="k">&quot;textColor&quot;:</span> <span class="s">&quot;#0F172A&quot;</span>, <span class="k">&quot;hintColor&quot;:</span> <span class="s">&quot;#8A97A8&quot;</span>,
+        <span class="k">&quot;strokeColor&quot;:</span> <span class="s">&quot;#1E40AF&quot;</span>, <span class="k">&quot;inactiveStrokeColor&quot;:</span> <span class="s">&quot;#CBD5E1&quot;</span>, <span class="k">&quot;disabledStrokeColor&quot;:</span> <span class="s">&quot;#E2E8F0&quot;</span>
+      },
+      <span class="k">&quot;content&quot;:</span>  { <span class="k">&quot;textColor&quot;:</span> <span class="s">&quot;#0F172A&quot;</span>, <span class="k">&quot;hintColor&quot;:</span> <span class="s">&quot;#66758B&quot;</span> },
+      <span class="k">&quot;feedback&quot;:</span> { <span class="k">&quot;successColor&quot;:</span> <span class="s">&quot;#16A34A&quot;</span>, <span class="k">&quot;errorColor&quot;:</span> <span class="s">&quot;#DC2626&quot;</span>, <span class="k">&quot;warningColor&quot;:</span> <span class="s">&quot;#B45309&quot;</span> },
+      <span class="k">&quot;surfaces&quot;:</span> {
+        <span class="k">&quot;backgroundColor&quot;:</span> <span class="s">&quot;#F6F8FC&quot;</span>,
+        <span class="k">&quot;surfaceColor&quot;:</span> <span class="s">&quot;#FFFFFF&quot;</span>,
+        <span class="k">&quot;surfaceVariantColor&quot;:</span> <span class="s">&quot;#F1F5FB&quot;</span>,
+        <span class="k">&quot;cardBackgroundColor&quot;:</span> <span class="s">&quot;#FFFFFF&quot;</span>,
+        <span class="k">&quot;dividerColor&quot;:</span> <span class="s">&quot;#DCE5F0&quot;</span>,
+        <span class="k">&quot;cameraBackgroundColor&quot;:</span> <span class="s">&quot;#0B1220&quot;</span>,        <span class="c">// matte behind a camera preview or photo</span>
+        <span class="k">&quot;dropzoneBackgroundColor&quot;:</span> <span class="s">&quot;#F7F9FF&quot;</span>,      <span class="c">// the &quot;choose a file&quot; panel</span>
+        <span class="k">&quot;dropzoneHoverBackgroundColor&quot;:</span> <span class="s">&quot;#EDF2FE&quot;</span>,
+        <span class="k">&quot;dropzoneBorderColor&quot;:</span> <span class="s">&quot;#C7D7F5&quot;</span>,
+        <span class="k">&quot;overlayBackgroundColor&quot;:</span> <span class="s">&quot;#173B73&quot;</span>,
+        <span class="k">&quot;toolbarBackgroundColor&quot;:</span> <span class="s">&quot;#163B7A&quot;</span>
+      },
+
+      <span class="c">// Escape hatch: set any CSS custom property verbatim, for anything the blocks above miss.</span>
+      <span class="k">&quot;vars&quot;:</span> { <span class="k">&quot;--ekyc-primary-glow&quot;:</span> <span class="s">&quot;rgba(124,58,237,0.18)&quot;</span> }
+    },
+    <span class="k">&quot;dark&quot;:</span> { <span class="k">&quot;…&quot;:</span> <span class="s">&quot;the same blocks again&quot;</span> }
+  }
+}</code></pre></figure>
+<hr />
+<h2 id="recipes">Recipes<a class="anchor" href="#recipes" aria-label="Link to this section">#</a></h2>
+<div class="table-wrap"><table><thead><tr><th>Goal</th><th>Change</th></tr></thead><tbody><tr><td>Rebrand</td><td><code>theme.light.brand.primaryColor</code> (+ <code>button.backgroundColor</code> if the button differs)</td></tr><tr><td>Always dark</td><td><code>theme.mode: &quot;dark&quot;</code></td></tr><tr><td>Skip the scanner, type the NID</td><td><code>features.enableOcr: false</code></td></tr><tr><td>Straight to liveness</td><td><code>enableOcr: false, enableNid: false, enableWelcome: false</code></td></tr><tr><td>Scanner only, no server call</td><td><code>enableFaceMatch: false, submitNidToServer: false</code></td></tr><tr><td>Add the PIN step</td><td><code>features.enableSetPin: true</code></td></tr><tr><td>Lock what the scan read</td><td><code>flows.nid_info.editable_after_scan: false</code></td></tr><tr><td>Hide the father/mother fields</td><td><code>flows.nid_info.father_name.enable: false</code> (same for mother)</td></tr><tr><td>Front of the card only</td><td><code>flows.ocr.require_back: false</code></td></tr><tr><td>Camera only, no uploads</td><td><code>flows.ocr.modes: [&quot;camera&quot;]</code></td></tr><tr><td>Two liveness actions instead of four</td><td>trim <code>flows.liveness.steps</code></td></tr><tr><td>Easier turns</td><td>lower <code>flows.liveness.turn.threshold</code>, lower <code>turn.hold_ms</code></td></tr><tr><td>Easier smile</td><td>lower <code>flows.liveness.smile.width_threshold</code> and <code>lift_threshold</code></td></tr><tr><td>Shorter holds everywhere</td><td><code>turn.hold_ms</code>, <code>smile.hold_ms</code>, or <code>steps[].holdDurationMs</code></td></tr><tr><td>Fewer blinks</td><td><code>flows.liveness.steps</code> → the BLINK step's <code>count</code></td></tr><tr><td>Silence the spoken prompts</td><td><code>flows.liveness.voice_enabled: false</code></td></tr><tr><td>A fixed action order</td><td><code>flows.liveness.randomize_steps: false</code></td></tr><tr><td>Make liveness stricter</td><td>raise <code>anti_spoof.threshold</code>, lower <code>step_timeout_seconds</code></td></tr><tr><td>Point at staging</td><td><code>baseUrl</code>, or <code>init({ baseUrl })</code></td></tr><tr><td>See why a field parsed wrong</td><td>open the page with <code>?ocrDebug=1</code> and read the console report</td></tr><tr><td>…on every session, on a staging deployment</td><td><code>flows.ocr.debug: true</code></td></tr></tbody></table></div>
+<h2 id="notes">Notes<a class="anchor" href="#notes" aria-label="Link to this section">#</a></h2>
+<ul>
+<li><strong>Unknown keys are preserved</strong>, so you can carry extra configuration for your own app in the same document; the SDK ignores what it does not recognise.</li>
+<li><strong>A missing key falls back</strong> to the bundled default — a partial config is always valid.</li>
+<li><code>file_upload</code>, <code>dynamic_form</code>, <code>personal_info</code> and <code>address_lookup</code> are carried for parity with the mobile SDK; the web SDK has no screens for those flows yet.</li>
+<li>Editing the live config without a rebuild: change <code>public/sdk-config.json</code> and reload. The sandbox page (<code>/demo.html</code>) edits the same document in the browser and can download the result.</li>
+</ul></main>
+    </div>
+
+    <footer class="foot">
+      <div class="foot-in">
+        <span>AMTOB — Association of Mobile Telecom Operators of Bangladesh. eKYC Web SDK documentation.</span>
+        <span style="margin-left:auto">
+          <a href="CONFIG_REFERENCE.md">Markdown source</a>
+        </span>
+      </div>
+    </footer>
+
+    <script>
+// Copy buttons. The clipboard API needs a secure context; the fallback keeps file:// working.
+document.querySelectorAll('figure.code .copy').forEach(function (button) {
+  button.addEventListener('click', function () {
+    var code = button.parentNode.querySelector('code').innerText;
+    var done = function () {
+      button.textContent = 'Copied';
+      button.setAttribute('data-done', '');
+      setTimeout(function () { button.textContent = 'Copy'; button.removeAttribute('data-done'); }, 1400);
+    };
+    if (navigator.clipboard && window.isSecureContext) {
+      navigator.clipboard.writeText(code).then(done);
+      return;
+    }
+    var area = document.createElement('textarea');
+    area.value = code;
+    area.style.position = 'fixed';
+    area.style.opacity = '0';
+    document.body.appendChild(area);
+    area.select();
+    try { document.execCommand('copy'); done(); } finally { document.body.removeChild(area); }
+  });
+});
+
+// Mark the section being read in the contents. IntersectionObserver rather than a scroll
+// handler, so this costs nothing while the page sits still.
+var links = {};
+document.querySelectorAll('.toc a').forEach(function (a) { links[a.getAttribute('href').slice(1)] = a; });
+var visible = new Set();
+var observer = new IntersectionObserver(function (entries) {
+  entries.forEach(function (entry) {
+    if (entry.isIntersecting) visible.add(entry.target.id); else visible.delete(entry.target.id);
+  });
+  var ids = Object.keys(links).filter(function (id) { return visible.has(id); });
+  if (!ids.length) return;
+  Object.keys(links).forEach(function (id) { links[id].classList.remove('on'); });
+  links[ids[0]].classList.add('on');
+  // Keep the active entry in view when the contents list is tall enough to scroll.
+  var toc = document.querySelector('.toc');
+  if (toc && toc.scrollHeight > toc.clientHeight) {
+    var top = links[ids[0]].offsetTop - toc.clientHeight / 2;
+    toc.scrollTo({ top: top, behavior: 'smooth' });
+  }
+}, { rootMargin: '-80px 0px -70% 0px' });
+document.querySelectorAll('.doc h2[id], .doc h3[id]').forEach(function (h) { observer.observe(h); });
+</script>
+  </body>
+</html>
