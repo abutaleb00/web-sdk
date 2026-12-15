@@ -34,7 +34,7 @@
     "show_footer": true
   },
   "features": {
-    "useRemoteConfig": true,
+    "useRemoteConfig": false,
     "enableWelcome": true,
     "enableNid": true,
     "enableOcr": true,
