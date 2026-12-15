@@ -121,7 +121,7 @@ EkycSdk.init({ container: "#ekyc", theme: { light: { brand: { primaryColor: "#7C
       "require_back": true,                   // false = the front alone is enough
       "max_file_mb": 4,
       "gate": "warn",                         // "warn" hints and lets the customer continue
-      "debug": "auto",                        // "auto" = console report on localhost only
+      "debug": "auto",                        // "auto" = localhost, or any host with ?ocrDebug=1
 
       // Retake hints: below either floor the customer is told to take the photo again.
       "quality": {
@@ -288,7 +288,8 @@ EkycSdk.init({ container: "#ekyc", theme: { light: { brand: { primaryColor: "#7C
 | Two liveness actions instead of four | trim `flows.liveness.steps` |
 | Make liveness stricter | raise `anti_spoof.threshold`, lower `step_timeout_seconds` |
 | Point at staging | `baseUrl`, or `init({ baseUrl })` |
-| See why a field parsed wrong | `flows.ocr.debug: true`, then read the console report |
+| See why a field parsed wrong | open the page with `?ocrDebug=1` and read the console report |
+| …on every session, on a staging deployment | `flows.ocr.debug: true` |
 
 ## Notes
 

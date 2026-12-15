@@ -94,4 +94,4 @@ Requirements: `.wasm` served as `application/wasm`; CSP allowing
 `script-src 'self' 'wasm-unsafe-eval'`; HTTPS (or localhost) for the camera. No COOP/COEP headers
 are needed.
 
-Built from the project on 2026-12-14.
+Built from the project on 2026-12-15.
