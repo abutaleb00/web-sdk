@@ -156,11 +156,11 @@ td{color:var(--ink-2);}
   <span class="c">// ── backend ───────────────────────────────────────────────────────────────────────────────</span>
   <span class="c">// A path in `apis` is resolved against baseUrl. A full https:// URL there is used as-is, so a</span>
   <span class="c">// single endpoint can live on another host.</span>
-  <span class="k">&quot;baseUrl&quot;:</span> <span class="s">&quot;https://testidentity.digitalsignature.com.bd:7000/identity11/&quot;</span>,
+  <span class="k">&quot;baseUrl&quot;:</span> <span class="s">&quot;https://testidentity.digitalsignature.com.bd:7000/identityverify/&quot;</span>,
 
   <span class="k">&quot;apis&quot;:</span> {
     <span class="c">// v9, not v11: the token endpoint was not versioned up with the rest — api/v11 of it answers</span>
-    <span class="c">// 403 while api/v9 under the identity11 root answers 200. Only used when the SDK fetches its</span>
+    <span class="c">// 403 while api/v9 under the identityverify root answers 200. Only used when the SDK fetches its</span>
     <span class="c">// own token; normally your backend passes one to init({ apiKey }).</span>
     <span class="k">&quot;auth_token&quot;:</span> <span class="s">&quot;api/v9/bpl/partner-tokens/ekyc&quot;</span>,
     <span class="k">&quot;ui_config&quot;:</span> <span class="s">&quot;api/v11/web-config&quot;</span>,                 <span class="c">// only when features.useRemoteConfig</span>
@@ -169,9 +169,8 @@ td{color:var(--ink-2);}
     <span class="c">// the face match, so this only collects the record and its certificate. There is no</span>
     <span class="c">// browser-side face-match endpoint any more.</span>
     <span class="c">//</span>
-    <span class="c">// NOT YET DEPLOYED on testidentity…:7000 — it answers 404 as of 31 Dec 2026. The path is the</span>
-    <span class="c">// one the eKYC team specified; the liveness step will fail at the final Continue until it is</span>
-    <span class="c">// live. Everything before that works.</span>
+    <span class="c">// An unknown transaction answers 200 with result.isError true and &quot;Invalid Transaction</span>
+    <span class="c">// Reference&quot;, so read the envelope rather than the HTTP status.</span>
     <span class="k">&quot;transaction_result&quot;:</span> <span class="s">&quot;api/v11/transaction-result&quot;</span>,
     <span class="k">&quot;set_pin&quot;:</span> <span class="s">&quot;api/sdk-set-pin&quot;</span>,
     <span class="k">&quot;file_upload&quot;:</span> <span class="s">&quot;api/sdk-file-upload&quot;</span>,              <span class="c">// carried for parity; no web screen yet</span>

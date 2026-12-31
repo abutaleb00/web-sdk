@@ -2,7 +2,7 @@
   "configVersion": "web-2026.12.31.01",
   "minVersion": "1.0.0",
   "languageType": "EN",
-  "baseUrl": "/identity11/",
+  "baseUrl": "/identityverify/",
   "request_timeout_seconds": 60,
   "auth": {
     "enabled": true,

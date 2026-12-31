@@ -229,7 +229,7 @@
             <summary>Backend &amp; token <span class="sb-sub">baseUrl, credentials, endpoints</span></summary>
             <div class="sb-body">
               <label class="sb-field"><span class="sb-label">Base URL</span>
-                <input class="sb-input" type="text" id="baseUrl" placeholder="https://host/identity11/" /></label>
+                <input class="sb-input" type="text" id="baseUrl" placeholder="https://host/identityverify/" /></label>
 
               <label class="sb-check">
                 <input type="checkbox" id="useProxy" />
@@ -729,7 +729,7 @@ The liveness step hosts nothing: the check runs on ekyc-pad.</pre>
         if ($('useProxy').checked) {
           window.__directBaseUrl = config.baseUrl;
           window.__directPadUrl = get(config, 'flows.liveness.pad_base_url', '');
-          var path = '/identity11/';
+          var path = '/identityverify/';
           try { path = new URL(config.baseUrl).pathname; } catch (e) {}
           config.baseUrl = location.origin + path;
           // ekyc-pad refuses an unregistered origin, so its two signalling calls go through the

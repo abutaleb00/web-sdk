@@ -46,7 +46,7 @@ const port = Number(args.find((value) => /^\d+$/.test(value))) || 8080;
 const root = __dirname;
 
 /** Paths that belong to the gateway rather than to this folder. */
-const API_PREFIXES = ['/identity11', '/api'];
+const API_PREFIXES = ['/identityverify', '/api'];
 
 /**
  * The liveness signalling prefix. Stripped before forwarding, because the liveness server serves
@@ -73,7 +73,7 @@ function readEnvFile() {
 // A real environment variable wins over the file, so a one-off run can override it.
 const env = { ...readEnvFile(), ...process.env };
 const TOKEN_UPSTREAM = env.EKYC_API_TARGET || proxyTarget || 'https://testidentity.digitalsignature.com.bd:7000';
-const TOKEN_PATH = env.EKYC_TOKEN_PATH || '/identity11/api/v9/bpl/partner-tokens/ekyc';
+const TOKEN_PATH = env.EKYC_TOKEN_PATH || '/identityverify/api/v9/bpl/partner-tokens/ekyc';
 
 async function issueToken(response) {
   const send = (status, body) => {

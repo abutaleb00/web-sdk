@@ -46,7 +46,7 @@ A `503 No credentials configured` means the variables are missing or the deploym
 
 `vercel.json` does four things:
 
-- **`/identity11/*` → `/api/proxy`** — the serverless function forwards API calls to
+- **`/identityverify/*` → `/api/proxy`** — the serverless function forwards API calls to
   the backend. It exists because the backend answers a browser preflight with 403 and no
   `Access-Control-Allow-Origin`, so a page cannot call it directly. The function runs server-side,
   where CORS does not apply, and the browser only talks to its own origin.
@@ -58,7 +58,7 @@ A `503 No credentials configured` means the variables are missing or the deploym
 - **immutable caching** for the model and runtime, and **no-store** for `sdk-config.json`
   so a configuration edit shows up on the next reload.
 
-`sdk-config.json` here has `"baseUrl": "/identity11/"` and
+`sdk-config.json` here has `"baseUrl": "/identityverify/"` and
 `"flows.liveness.pad_base_url": "/ekyc-pad"` — relative URLs, so the SDK calls this deployment,
 which forwards. Point them back at absolute URLs once your origin is allowed by both services.
 

@@ -35,11 +35,11 @@ EkycSdk.init({ container: "#ekyc", theme: { light: { brand: { primaryColor: "#7C
   // ── backend ───────────────────────────────────────────────────────────────────────────────
   // A path in `apis` is resolved against baseUrl. A full https:// URL there is used as-is, so a
   // single endpoint can live on another host.
-  "baseUrl": "https://testidentity.digitalsignature.com.bd:7000/identity11/",
+  "baseUrl": "https://testidentity.digitalsignature.com.bd:7000/identityverify/",
 
   "apis": {
     // v9, not v11: the token endpoint was not versioned up with the rest — api/v11 of it answers
-    // 403 while api/v9 under the identity11 root answers 200. Only used when the SDK fetches its
+    // 403 while api/v9 under the identityverify root answers 200. Only used when the SDK fetches its
     // own token; normally your backend passes one to init({ apiKey }).
     "auth_token": "api/v9/bpl/partner-tokens/ekyc",
     "ui_config": "api/v11/web-config",                 // only when features.useRemoteConfig
@@ -48,9 +48,8 @@ EkycSdk.init({ container: "#ekyc", theme: { light: { brand: { primaryColor: "#7C
     // the face match, so this only collects the record and its certificate. There is no
     // browser-side face-match endpoint any more.
     //
-    // NOT YET DEPLOYED on testidentity…:7000 — it answers 404 as of 31 Dec 2026. The path is the
-    // one the eKYC team specified; the liveness step will fail at the final Continue until it is
-    // live. Everything before that works.
+    // An unknown transaction answers 200 with result.isError true and "Invalid Transaction
+    // Reference", so read the envelope rather than the HTTP status.
     "transaction_result": "api/v11/transaction-result",
     "set_pin": "api/sdk-set-pin",
     "file_upload": "api/sdk-file-upload",              // carried for parity; no web screen yet

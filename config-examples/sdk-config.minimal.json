@@ -1,5 +1,5 @@
 {
-  "baseUrl": "https://testidentity.digitalsignature.com.bd:7000/identity11/",
+  "baseUrl": "https://testidentity.digitalsignature.com.bd:7000/identityverify/",
   "features": {
     "enableWelcome": false,
     "enableOcr": true,

@@ -103,7 +103,7 @@ Three ways, in increasing precedence — pick whichever fits your deployment:
 
 ```jsonc
 // 1. the sdk-config.json hosted beside the SDK — no rebuild, no code
-{ "baseUrl": "https://staging.yourhost.com/identity11/",
+{ "baseUrl": "https://staging.yourhost.com/identityverify/",
   "apis": { "auth_token": "api/v9/bpl/partner-tokens/ekyc",
             "nid_submit": "api/v11/nid-face-verification",
             "transaction_result": "api/v11/transaction-result" },
@@ -286,16 +286,14 @@ Once ekyc-pad reports a matched face, the SDK fetches the verification record an
 with `POST {baseUrl}api/v11/transaction-result` (`apis.transaction_result`), whose whole body is
 `{ "transactionId": "…" }`. The browser never submits a selfie and never asks for a face match.
 
-> **`transaction-result` is not deployed yet.** On `testidentity…:7000/identity11/` it answers
-> `404 No static resource` as of 31 Dec 2026. The path is the one the eKYC team specified, so it
-> is wired up and will work the moment the endpoint appears — until then the liveness step reaches
-> its verdict and fails on the final **Continue**. Point `apis.transaction_result` elsewhere if the
-> endpoint lands under a different name.
+An unknown or expired transaction answers `200` with
+`{ "result": { "isError": true, "errorMsg": "Invalid Transaction Reference", "statusCode": 400 } }`
+— the HTTP status is not the verdict, so read `result.isError` rather than the status code.
 
 ### API versions
 
-`identity11` is the context root and most endpoints are `api/v11`, but not all of them — verified
-against the UAT host on 31 Dec 2026:
+`identityverify` is the context root and most endpoints are `api/v11` — but not the token endpoint.
+Verified against the UAT host on 31 December 2026:
 
 | Endpoint | Version | Status |
 |---|---|---|
@@ -303,7 +301,7 @@ against the UAT host on 31 Dec 2026:
 | `api/v11/web-config` | v11 | 200 |
 | `api/v11/nid-face-verification` | v11 | live |
 | `api/v11/sdk-lookups/*` | v11 | 200 |
-| `api/v11/transaction-result` | v11 | **404 — not deployed** |
+| `api/v11/transaction-result` | v11 | 200 |
 
 ### Colours — `theme`
 

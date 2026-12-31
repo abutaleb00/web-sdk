@@ -1,7 +1,7 @@
 /**
- * Forwards /identity11/* to the verification backend, and /ekyc-pad/* to the liveness server.
+ * Forwards /identityverify/* to the verification backend, and /ekyc-pad/* to the liveness server.
  *
- * vercel.json rewrites /identity11/:path* to /api/proxy?path=:path*, so the path arrives as a
+ * vercel.json rewrites /identityverify/:path* to /api/proxy?path=:path*, so the path arrives as a
  * query parameter. A `[...path].mjs` catch-all would read better and did not deploy at all, so
  * this stays a plain file. /ekyc-pad/:path* arrives the same way with `pad=1` alongside it.
  *
@@ -30,7 +30,7 @@ export default async function handler(request, response) {
   incoming.searchParams.delete('pad');
   const rest = incoming.searchParams.toString();
   // ekyc-pad serves /config and /offer at its root, so it takes no path prefix of its own.
-  const base = toPad ? PAD_UPSTREAM.replace(/\/$/, '') + '/' : UPSTREAM.replace(/\/$/, '') + '/identity11/';
+  const base = toPad ? PAD_UPSTREAM.replace(/\/$/, '') + '/' : UPSTREAM.replace(/\/$/, '') + '/identityverify/';
   const target = base + segments + (rest ? '?' + rest : '');
 
   // Only forward what the backend needs; host and encoding belong to this hop.

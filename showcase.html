@@ -1,0 +1,247 @@
+<!doctype html>
+<!--
+  eKYC Web SDK — demonstration page
+  ================================
+
+  The SDK as a customer meets it: a page with a button, and the verification running full-screen
+  over it. This is the same arrangement a production integration uses, with no branding of its own
+  so that what you are looking at is the SDK rather than someone's house style.
+
+  Two files worth comparing:
+
+    quickstart.html   the same integration with the page stripped away — about sixty lines of
+                      script, which is the file to copy from
+    this file         what it looks like once a real page is wrapped around it
+
+  Run it:  node serve.js   then open  http://localhost:8080/demo.html
+-->
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>eKYC Web SDK — demonstration</title>
+<style>
+  :root{
+    --ink:#101319; --body:#39414e; --muted:#687283; --line:#e4e8ef; --panel:#f7f9fc;
+    --brand:#1e40af; --brand-dark:#18328c; --brand-soft:#eef3ff;
+    --ok:#0a7c55; --ok-soft:#e7f8f1; --bad:#b02020; --bad-soft:#fdf0f0;
+    --mono:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;
+  }
+  *{box-sizing:border-box;}
+  body{margin:0;background:#fff;color:var(--body);
+       font:16px/1.6 "Segoe UI",system-ui,-apple-system,Roboto,Helvetica,Arial,sans-serif;}
+
+  .top{border-bottom:1px solid var(--line);}
+  .top-in{max-width:960px;margin:0 auto;padding:16px 24px;display:flex;align-items:center;gap:12px;}
+  .logo{display:flex;align-items:center;gap:9px;font-weight:700;color:var(--ink);letter-spacing:-.2px;}
+  .logo i{width:30px;height:30px;border-radius:9px;background:var(--brand);color:#fff;font-style:normal;
+          font-size:12px;font-weight:800;display:grid;place-items:center;}
+  .top .spacer{flex:1;}
+  .top a{font-size:13px;color:var(--muted);text-decoration:none;margin-left:16px;}
+  .top a:hover{color:var(--brand);}
+
+  .hero{max-width:960px;margin:0 auto;padding:62px 24px 34px;}
+  h1{font-size:34px;line-height:1.16;letter-spacing:-.8px;color:var(--ink);margin:0 0 14px;max-width:18ch;}
+  @media(max-width:620px){h1{font-size:27px;} .hero{padding:40px 20px 26px;}}
+  .hero p{font-size:17px;color:var(--muted);max-width:56ch;margin:0 0 26px;}
+  .cta{display:inline-flex;align-items:center;gap:9px;background:var(--brand);color:#fff;border:0;
+       border-radius:11px;padding:14px 26px;font:600 15.5px/1 inherit;cursor:pointer;
+       box-shadow:0 8px 24px -12px rgba(30,64,175,.8);}
+  .cta:hover{background:var(--brand-dark);}
+  .cta:disabled{opacity:.5;cursor:not-allowed;}
+  .cta-note{font-size:13px;color:var(--muted);margin-top:12px;}
+
+  .steps{max-width:960px;margin:0 auto;padding:12px 24px 70px;display:grid;
+         grid-template-columns:repeat(3,1fr);gap:16px;}
+  @media(max-width:720px){.steps{grid-template-columns:1fr;}}
+  .step{border:1px solid var(--line);border-radius:13px;padding:18px 20px;background:var(--panel);}
+  .step .n{width:25px;height:25px;border-radius:50%;background:var(--brand-soft);color:var(--brand);
+           font-size:12px;font-weight:800;display:grid;place-items:center;margin-bottom:11px;}
+  .step .t{font-weight:650;color:var(--ink);font-size:15px;margin-bottom:5px;}
+  .step .d{font-size:13.5px;color:var(--muted);line-height:1.5;}
+
+  /* The SDK runs in a full-screen layer, which is how a production page usually hosts it. */
+  .layer{position:fixed;inset:0;z-index:60;background:rgba(10,14,22,.62);backdrop-filter:blur(3px);
+         display:none;align-items:center;justify-content:center;padding:22px;}
+  .layer.open{display:flex;}
+  .frame{background:#fff;border-radius:18px;width:100%;max-width:560px;max-height:94vh;
+         display:flex;flex-direction:column;overflow:hidden;box-shadow:0 30px 80px -20px rgba(10,14,22,.5);}
+  .frame-top{display:flex;align-items:center;gap:10px;padding:13px 18px;border-bottom:1px solid var(--line);}
+  .frame-top .t{font-weight:650;font-size:14px;color:var(--ink);}
+  .frame-top .s{font-size:11.5px;color:var(--muted);}
+  .x{margin-left:auto;border:0;background:transparent;font-size:21px;line-height:1;color:var(--muted);
+     cursor:pointer;padding:2px 6px;border-radius:7px;}
+  .x:hover{background:var(--panel);color:var(--ink);}
+  /* The SDK measures this element and sizes its screens to it. */
+  #ekyc{flex:1;min-height:520px;overflow:auto;}
+
+  .result{max-width:960px;margin:0 auto 70px;padding:0 24px;display:none;}
+  .result.show{display:block;}
+  .verdict{border-radius:13px;padding:18px 20px;margin-bottom:16px;}
+  .verdict.ok{background:var(--ok-soft);border:1px solid #8fdcc0;}
+  .verdict.bad{background:var(--bad-soft);border:1px solid #f2b4b4;}
+  .verdict .h{font-weight:700;font-size:16px;margin-bottom:4px;}
+  .verdict.ok .h{color:var(--ok);} .verdict.bad .h{color:var(--bad);}
+  .verdict .d{font-size:14px;color:var(--body);}
+  dl{margin:0 0 16px;display:grid;grid-template-columns:auto 1fr;gap:7px 20px;font-size:13.5px;
+     border:1px solid var(--line);border-radius:12px;padding:16px 18px;}
+  dt{color:var(--muted);} dd{margin:0;font-weight:600;color:var(--ink);word-break:break-word;}
+  pre{font-family:var(--mono);font-size:11.5px;line-height:1.55;background:#0d1117;color:#c9d4e4;
+      padding:15px;border-radius:11px;overflow:auto;max-height:300px;margin:0 0 14px;}
+  .ghost{border:1px solid var(--line);background:#fff;color:var(--ink);border-radius:10px;
+         padding:10px 18px;font:600 14px/1 inherit;cursor:pointer;}
+  .ghost:hover{background:var(--panel);}
+  h2{font-size:12.5px;letter-spacing:1.4px;text-transform:uppercase;color:var(--muted);
+     margin:26px 0 12px;font-weight:700;}
+  code{font-family:var(--mono);font-size:.875em;background:#eef2f7;padding:2px 5px;border-radius:4px;}
+</style>
+</head>
+<body>
+
+<div class="top"><div class="top-in">
+  <div class="logo"><i>eK</i> eKYC Web SDK</div>
+  <div class="spacer"></div>
+  <a href="/quickstart.html">Sample source</a>
+  <a href="/docs/integration-guide.html">Integration guide</a>
+</div></div>
+
+<div class="hero">
+  <h1>Verify your identity</h1>
+  <p>
+    Read your National ID card, confirm you are physically present, and match your face against the
+    card photograph — in one flow, with every decision made on our servers.
+  </p>
+  <button class="cta" id="start">Start verification</button>
+  <div class="cta-note" id="note">Takes about two minutes. You will need your NID card and a camera.</div>
+</div>
+
+<div class="steps">
+  <div class="step"><div class="n">1</div><div class="t">Your NID card</div>
+    <div class="d">Photograph both sides. The card is read on this device — the images are not
+      uploaded for that step.</div></div>
+  <div class="step"><div class="n">2</div><div class="t">A live check</div>
+    <div class="d">Follow a short on-screen instruction so we can confirm a real person is present,
+      not a photograph.</div></div>
+  <div class="step"><div class="n">3</div><div class="t">A signed result</div>
+    <div class="d">A digitally signed certificate is issued, which the application verifies before
+      acting on it.</div></div>
+</div>
+
+<div class="result" id="result">
+  <div class="verdict" id="verdict"><div class="h"></div><div class="d"></div></div>
+  <h2 id="claimsTitle" style="display:none">The signed record</h2>
+  <dl id="claims" style="display:none"></dl>
+  <h2>What the application receives</h2>
+  <pre id="raw"></pre>
+  <button class="ghost" onclick="location.reload()">Run it again</button>
+</div>
+
+<div class="layer" id="layer">
+  <div class="frame">
+    <div class="frame-top">
+      <div><div class="t">Identity verification</div><div class="s">Secured end-to-end</div></div>
+      <button class="x" id="close" aria-label="Cancel">&times;</button>
+    </div>
+    <div id="ekyc"></div>
+  </div>
+</div>
+
+<script src="ekyc-sdk.js"></script>
+<script>
+  var $ = function (id) { return document.getElementById(id); };
+  var sdk = null, reported = false;
+
+  /**
+   * On localhost both services are reached through the local server: the gateway refuses a browser
+   * Origin outright, and the liveness server only answers origins registered with it. A deployment
+   * sets these to the real hosts and has its address registered instead.
+   */
+  function localOverrides() {
+    if (!/^(localhost|127\.0\.0\.1|\[::1\])$/.test(location.hostname)) return {};
+    return {
+      baseUrl: '/identityverify/',
+      flows: { liveness: { pad_base_url: location.origin + '/ekyc-pad' } }
+    };
+  }
+
+  /** The token comes from a backend. Here that is the bundled server's /api/token route. */
+  async function fetchToken() {
+    var response = await fetch('/api/token', { cache: 'no-store' });
+    var body = await response.json().catch(function () { return {}; });
+    if (!response.ok || !body.apiKey) {
+      throw new Error(body.detail || body.error || 'the token route returned no token');
+    }
+    return body.apiKey;
+  }
+
+  function finish(payload, ok) {
+    if (reported) return;          // onVerificationFailed then onError both fire; report once
+    reported = true;
+    $('layer').classList.remove('open');
+    if (sdk) { sdk.close(); sdk = null; }
+
+    $('result').classList.add('show');
+    $('verdict').className = 'verdict ' + (ok ? 'ok' : 'bad');
+    $('verdict').querySelector('.h').textContent = ok ? 'Verification completed' : 'Verification failed';
+    $('verdict').querySelector('.d').textContent = ok
+      ? 'A signed certificate was issued for this verification.'
+      : (payload.reason || payload.message || 'No reason was given.');
+
+    var claims = payload.signatureClaims;
+    if (claims) {
+      $('claimsTitle').style.display = '';
+      $('claims').style.display = '';
+      $('claims').innerHTML = '';
+      Object.keys(claims).forEach(function (key) {
+        var value = claims[key];
+        if ((key === 'iat' || key === 'exp') && typeof value === 'number') {
+          value = new Date(value * 1000).toLocaleString();   // seconds, not milliseconds
+        }
+        $('claims').insertAdjacentHTML('beforeend',
+          '<dt>' + key + '</dt><dd>' + String(value) + '</dd>');
+      });
+    }
+    $('raw').textContent = JSON.stringify(payload, null, 2);
+    $('result').scrollIntoView({ behavior: 'smooth' });
+  }
+
+  $('start').onclick = async function () {
+    $('start').disabled = true;
+    $('note').textContent = 'Starting…';
+    reported = false;
+    try {
+      var apiKey = await fetchToken();
+      $('layer').classList.add('open');
+      $('note').textContent = 'Verification in progress.';
+
+      sdk = EkycSdk.init(Object.assign({
+        container: '#ekyc',
+        apiKey: apiKey,
+        configUrl: '/sdk-config.json'
+      }, localOverrides()));
+
+      sdk.startVerification({
+        // A real integration passes its own reference here; the SDK generates one if omitted.
+        trx_id: 'demo-' + Date.now(),
+        onVerificationSuccess: function (result) { finish(result, true); },
+        onVerificationFailed: function (error) { finish(error, false); },
+        onError: function (error) { finish(error, false); }
+      }).catch(function () { /* already reported through the callbacks */ });
+
+    } catch (error) {
+      $('layer').classList.remove('open');
+      $('start').disabled = false;
+      $('note').textContent = error.message
+        + ' — check that .env holds your partner credentials and the server is running.';
+    }
+  };
+
+  $('close').onclick = function () {
+    $('layer').classList.remove('open');
+    if (sdk) { sdk.close(); sdk = null; }
+    $('start').disabled = false;
+    $('note').textContent = 'Cancelled. Press the button to start again.';
+  };
+</script>
+</body>
+</html>

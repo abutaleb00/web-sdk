@@ -2,7 +2,7 @@
   "configVersion": "web-2026.12.31.01",
   "minVersion": "1.0.0",
   "languageType": "EN",
-  "baseUrl": "https://testidentity.digitalsignature.com.bd:7000/identity11/",
+  "baseUrl": "https://testidentity.digitalsignature.com.bd:7000/identityverify/",
   "apis": {
     "auth_token": "api/v9/bpl/partner-tokens/ekyc",
     "ui_config": "api/v11/web-config",

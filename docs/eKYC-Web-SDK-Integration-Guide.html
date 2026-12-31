@@ -118,7 +118,7 @@
   </p>
   <div class="meta">
     <div><span>Version</span><strong>1.1.0</strong></div>
-    <div><span>API</span><strong>identity11 · v11</strong></div>
+    <div><span>API</span><strong>identityverify · v11</strong></div>
     <div><span>Audience</span><strong>Integration engineers</strong></div>
     <div><span>Status</span><strong>UAT</strong></div>
   </div>
@@ -275,7 +275,7 @@
   <thead><tr><th>Item</th><th>Notes</th></tr></thead>
   <tbody>
     <tr><td>Partner <code>client-id</code> and <code>client-secret</code></td><td>Used by <em>your backend only</em>, never in a page</td></tr>
-    <tr><td>Gateway base URL</td><td>UAT: <code>https://testidentity.digitalsignature.com.bd:7000/identity11/</code></td></tr>
+    <tr><td>Gateway base URL</td><td>UAT: <code>https://testidentity.digitalsignature.com.bd:7000/identityverify/</code></td></tr>
     <tr><td>Liveness server URL</td><td>UAT: <code>https://livenessuat.ecipher.co:8443</code></td></tr>
     <tr><td>CA verification public key</td><td>RSA-2048+ (RS256). Pinned in your backend to verify certificates</td></tr>
     <tr><td>Face-match score threshold</td><td>The minimum <code>fr_result</code> your institution accepts</td></tr>
@@ -357,7 +357,7 @@ Headers:
   <strong>Note the version</strong>
   <p>
     The token endpoint is <code>api/<strong>v9</strong></code>, not v11, even though it sits under
-    the <code>identity11</code> context root. Requesting <code>api/v11/bpl/partner-tokens/ekyc</code>
+    the <code>identityverify</code> context root. Requesting <code>api/v11/bpl/partner-tokens/ekyc</code>
     returns <code>403</code>. Every other endpoint in this guide is v11.
   </p>
 </div>
@@ -554,7 +554,7 @@ assert(parseFloat(jwt.claims.fr_result) &gt;= THRESHOLD, <span class="s">"score 
 
 <h3>9.1 &nbsp;Endpoints</h3>
 <pre><code>{
-  <span class="p">"baseUrl"</span>: <span class="s">"https://testidentity.digitalsignature.com.bd:7000/identity11/"</span>,
+  <span class="p">"baseUrl"</span>: <span class="s">"https://testidentity.digitalsignature.com.bd:7000/identityverify/"</span>,
   <span class="p">"apis"</span>: {
     <span class="p">"auth_token"</span>:         <span class="s">"api/v9/bpl/partner-tokens/ekyc"</span>,   <span class="c">// v9 — see §5</span>
     <span class="p">"nid_submit"</span>:         <span class="s">"api/v11/nid-face-verification"</span>,
@@ -644,7 +644,7 @@ start.bat                     <span class="c"># Windows — same thing</span></c
 <ul>
   <li>Answers <code>/api/token</code> using the credentials in <code>.env</code>, standing in for
       your backend.</li>
-  <li>Forwards <code>/identity11/*</code> to the gateway, which refuses browser origins.</li>
+  <li>Forwards <code>/identityverify/*</code> to the gateway, which refuses browser origins.</li>
   <li>Forwards <code>/ekyc-pad/*</code> to the liveness server, whose origin allow-list will not
       contain <code>localhost</code>. Only the two signalling calls pass through; the video itself is
       peer-to-peer.</li>
@@ -744,7 +744,7 @@ img-src     'self' data: blob:;</code></pre>
 <hr>
 <footer>
   <p>
-    eKYC Web SDK · Integration Guide · Version 1.1.0 · API <code>identity11</code> v11.<br>
+    eKYC Web SDK · Integration Guide · Version 1.1.0 · API <code>identityverify</code> v11.<br>
     The sample integration referenced in §11 ships as <code>quickstart.html</code>; the complete
     configuration reference ships as <code>config.html</code>.
   </p>
