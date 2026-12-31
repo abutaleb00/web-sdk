@@ -310,18 +310,30 @@
 
 <h3>4.3 &nbsp;Files to host alongside your page</h3>
 <div class="tw"><table>
-  <thead><tr><th>Path</th><th>Contents</th><th>Size</th></tr></thead>
+  <thead><tr><th>Path</th><th>Contents</th><th>Size</th><th>Required</th></tr></thead>
   <tbody>
-    <tr><td><code>/ekyc-sdk.js</code></td><td>The SDK bundle</td><td>~440 KB</td></tr>
-    <tr><td><code>/sdk-config.json</code></td><td>Flow, copy, endpoints and theme</td><td>~9 KB</td></tr>
-    <tr><td><code>/nid-ocr/</code></td><td>Card-reading model and charset</td><td>~2.5 MB</td></tr>
-    <tr><td><code>/ort/</code></td><td>ONNX runtime (WebAssembly)</td><td>~12.4 MB — serve gzipped</td></tr>
+    <tr><td><code>/ekyc-sdk.js</code></td><td>The SDK bundle</td><td>~440 KB</td><td>Always</td></tr>
+    <tr><td><code>/sdk-config.json</code></td><td>Flow, copy, endpoints and theme</td><td>~9 KB</td><td>Always</td></tr>
+    <tr><td><code>/nid-ocr/</code></td><td>Card-reading model and charset</td><td>~2.6 MB</td><td>Card scanning only</td></tr>
+    <tr><td><code>/ort/</code></td><td>ONNX runtime (WebAssembly)</td><td>~13 MB — serve gzipped</td><td>Card scanning only</td></tr>
   </tbody>
 </table></div>
 <p>
-  Serve <code>.wasm</code> as <code>application/wasm</code>. The runtime and model are cached
-  immutably after first visit. The liveness step downloads nothing — it has no client-side model.
+  Serve <code>.wasm</code> as <code>application/wasm</code>. Both are fetched lazily, on the first
+  card read, and cached immutably afterwards.
 </p>
+
+<div class="note info">
+  <strong>If you do not use the card scanner</strong>
+  <p>
+    <code>/ort/</code> and <code>/nid-ocr/</code> exist solely to read an NID card on the device.
+    Nothing else in the SDK touches them — <strong>the liveness check downloads no model at all</strong>,
+    because it runs on the server. Set <code>features.enableOcr: false</code> and collect the NID
+    number and date of birth in your own UI, and you can omit both folders entirely: roughly
+    <strong>15.6 MB of 16 MB</strong>, leaving the SDK bundle and its configuration. See
+    <code>config-examples/sdk-config.liveness-only.json</code>.
+  </p>
+</div>
 
 <!-- ══ 5 ════════════════════════════════════════════════════════════════════════════════ -->
 <h2 class="sec" id="auth"><span class="num">5</span>Authentication</h2>
