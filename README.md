@@ -61,7 +61,9 @@ In the sandbox (`/demo.html`), for a closer look:
 | `sdk-config.json` | the configuration the SDK reads at start-up; edit it and reload |
 | `nid-ocr/` | the on-device NID OCR model and its charset |
 | `ort/` | onnxruntime-web wasm (serve gzipped in production) |
-| `samples/` | sample NID photographs so the scanner can be tried without a real card — leave them out with `npm run build:demo -- --no-samples`, and the demo hides those buttons |
+| `docs/` | the integration guide, as a printable page |
+| `quickstart.html` | a complete working integration, written to be read and copied |
+| `.env.example` | copy to `.env` and add your partner credentials, for the local token route |
 | `SDK_INTEGRATION.md` | the full integration guide |
 
 ## Use it in your own page

@@ -1,0 +1,287 @@
+<!doctype html>
+<!--
+  eKYC Web SDK — integration sample
+  ================================
+
+  A complete, working integration in as little code as it can honestly be done. Read this file
+  top to bottom: the script at the end is about sixty lines, and every one of them is something a
+  real integration needs.
+
+  To run it
+  ---------
+      node serve.js                     then open http://localhost:8080/quickstart.html
+      (Windows: double-click start-demo.bat)
+
+  The camera needs a secure context, so the page must be served over HTTPS or from localhost.
+  Opening this file directly from disk (file://) will not work: the browser blocks the camera and
+  the configuration fetch.
+
+  What this page does NOT do
+  -------------------------
+  It fetches the SDK auth token from /api/token, a route the bundled serve.js provides for
+  demonstration. In your system that route is your own backend: it holds the partner client-id and
+  client-secret and returns only a short-lived token. A secret inside a page is a secret anyone can
+  read — see §3 "Authentication" in the integration guide.
+
+  It also does not verify the certificate. The SDK hands you `result.signature` decoded, but
+  verifying it against the CA public key is a backend job — see §7 "Verifying the certificate".
+-->
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>eKYC Web SDK — integration sample</title>
+  <style>
+    :root {
+      --ink: #16181d; --muted: #5b6472; --line: #e3e7ee; --bg: #f6f8fc;
+      --brand: #3f007d; --ok: #0a7c55; --bad: #be2222;
+      --mono: ui-monospace, SFMono-Regular, "SF Mono", Menlo, Consolas, monospace;
+    }
+    * { box-sizing: border-box; }
+    body {
+      margin: 0; padding: 32px 20px; background: var(--bg); color: var(--ink);
+      font: 15px/1.6 system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+    }
+    main { max-width: 760px; margin: 0 auto; }
+    h1 { font-size: 23px; letter-spacing: -.4px; margin: 0 0 6px; }
+    .lede { color: var(--muted); margin: 0 0 24px; font-size: 14px; }
+    .card {
+      background: #fff; border: 1px solid var(--line); border-radius: 14px;
+      padding: 22px; margin-bottom: 18px;
+    }
+    .card h2 { font-size: 13px; text-transform: uppercase; letter-spacing: .8px;
+      color: var(--muted); margin: 0 0 14px; font-weight: 700; }
+    label { display: block; font-size: 12.5px; font-weight: 600; margin: 0 0 5px; }
+    input {
+      width: 100%; padding: 9px 11px; border: 1px solid var(--line); border-radius: 8px;
+      font: inherit; font-size: 14px; margin-bottom: 13px; background: #fff; color: var(--ink);
+    }
+    input:focus { outline: 2px solid var(--brand); outline-offset: -1px; }
+    .row { display: flex; gap: 13px; }
+    .row > div { flex: 1; }
+    button {
+      font: inherit; font-weight: 600; font-size: 14px; padding: 11px 20px; border: 0;
+      border-radius: 9px; background: var(--brand); color: #fff; cursor: pointer;
+    }
+    button:disabled { opacity: .45; cursor: not-allowed; }
+    button.ghost { background: #fff; color: var(--ink); border: 1px solid var(--line); }
+    .status {
+      font-size: 13px; padding: 10px 13px; border-radius: 9px; margin-bottom: 14px;
+      background: #eef1f7; color: var(--muted);
+    }
+    .status.ok  { background: #e7f8f1; color: var(--ok); }
+    .status.bad { background: #fef1f1; color: var(--bad); }
+    pre {
+      font-family: var(--mono); font-size: 11.5px; line-height: 1.55; background: #0d1117;
+      color: #c9d4e4; padding: 15px; border-radius: 10px; overflow-x: auto;
+      max-height: 340px; overflow-y: auto; margin: 0;
+    }
+    dl { margin: 0; display: grid; grid-template-columns: auto 1fr; gap: 7px 18px; font-size: 13.5px; }
+    dt { color: var(--muted); }
+    dd { margin: 0; font-weight: 600; word-break: break-word; }
+    .hint { font-size: 12px; color: var(--muted); margin-top: 11px; }
+    code { font-family: var(--mono); font-size: 12.5px; background: #eef1f7; padding: 1px 5px; border-radius: 4px; }
+    /* The SDK renders into this. Give it a height or it collapses to nothing. */
+    #ekyc { min-height: 560px; }
+    [hidden] { display: none !important; }
+  </style>
+</head>
+<body>
+<main>
+  <h1>eKYC Web SDK — integration sample</h1>
+  <p class="lede">
+    A minimal, complete integration. View source: the script is the whole thing.
+  </p>
+
+  <!-- ── 1. What your app knows before the SDK starts ─────────────────────────────────────── -->
+  <div class="card" id="setup">
+    <h2>1 · Details from your app</h2>
+    <div class="row">
+      <div>
+        <label for="nid">NID number</label>
+        <input id="nid" inputmode="numeric" placeholder="10, 13 or 17 digits">
+      </div>
+      <div>
+        <label for="dob">Date of birth</label>
+        <input id="dob" placeholder="dd/mm/yyyy">
+      </div>
+    </div>
+    <label for="name">Name (English, as printed on the NID)</label>
+    <input id="name" placeholder="MOHAMMAD ABU TALEB">
+    <label for="trx">Your transaction id <code>trx_id</code></label>
+    <input id="trx" placeholder="generated for you if left empty">
+
+    <div id="status" class="status">Ready.</div>
+    <div class="row" style="gap: 10px">
+      <button id="start">Start verification</button>
+      <button id="scan" class="ghost">Scan NID card only</button>
+    </div>
+    <p class="hint">
+      Leave the fields empty to let the card scanner fill them. <code>trx_id</code> is your own
+      reference — it is returned inside the certificate, so pass the one your backend issued.
+    </p>
+  </div>
+
+  <!-- ── 2. Where the SDK renders ─────────────────────────────────────────────────────────── -->
+  <div class="card" id="host" hidden>
+    <h2>2 · The SDK</h2>
+    <div id="ekyc"></div>
+  </div>
+
+  <!-- ── 3. What you get back ─────────────────────────────────────────────────────────────── -->
+  <div class="card" id="outcome" hidden>
+    <h2>3 · Result</h2>
+    <div id="verdict" class="status"></div>
+    <dl id="claims"></dl>
+    <p class="hint" id="claimsNote" hidden>
+      These are the certificate's claims, <strong>decoded but not verified</strong>. Your backend
+      must verify the signature against the CA public key and check these against the details
+      entered above before acting on them.
+    </p>
+    <h2 style="margin: 20px 0 10px">The full payload</h2>
+    <pre id="raw"></pre>
+    <p class="hint">
+      <code>result.signature</code> is the certificate to forward to your backend. Everything under
+      <code>result.data</code> is the raw server response.
+    </p>
+    <div style="margin-top: 16px">
+      <button class="ghost" onclick="location.reload()">Run again</button>
+    </div>
+  </div>
+</main>
+
+<script src="ekyc-sdk.js"></script>
+<script>
+  var $ = function (id) { return document.getElementById(id); };
+
+  function say(text, kind) {
+    $('status').className = 'status' + (kind ? ' ' + kind : '');
+    $('status').textContent = text;
+  }
+
+  /**
+   * The SDK auth token.
+   *
+   * In this sample it comes from /api/token, which the bundled serve.js answers using the
+   * partner credentials in .env. IN YOUR SYSTEM THIS IS YOUR OWN BACKEND: it holds the client-id
+   * and client-secret, calls the token endpoint, and returns only the short-lived token. Never
+   * put partner credentials in a page.
+   */
+  async function fetchToken() {
+    var response = await fetch('/api/token', { cache: 'no-store' });
+    var body = await response.json().catch(function () { return {}; });
+    if (!response.ok || !body.apiKey) {
+      throw new Error(body.detail || body.error || 'the token route returned no token');
+    }
+    return body.apiKey;
+  }
+
+  /**
+   * On localhost, route both services through the local server.
+   *
+   * Neither accepts a browser on http://localhost: the gateway answers a preflight with 403 and no
+   * CORS headers, and the liveness server only answers origins registered with it. serve.js
+   * forwards both, so the SDK is pointed at this origin instead. In production you set `baseUrl`
+   * and `pad_base_url` to the real hosts and have your page's address registered.
+   */
+  function localOverrides() {
+    var isLocal = /^(localhost|127\.0\.0\.1|\[::1\])$/.test(location.hostname);
+    if (!isLocal) return {};
+    return {
+      baseUrl: '/identity11/',
+      flows: { liveness: { pad_base_url: location.origin + '/ekyc-pad' } }
+    };
+  }
+
+  /** Render the outcome, including the decoded certificate claims. */
+  function showResult(result, ok) {
+    $('setup').hidden = true;
+    $('host').hidden = true;
+    $('outcome').hidden = false;
+
+    $('verdict').className = 'status ' + (ok ? 'ok' : 'bad');
+    $('verdict').textContent = ok
+      ? 'Verification completed. Certificate received.'
+      : 'Verification failed — ' + (result.reason || result.message || 'no reason given');
+
+    var claims = result.signatureClaims || null;
+    $('claims').innerHTML = '';
+    $('claimsNote').hidden = !claims;
+    if (claims) {
+      Object.keys(claims).forEach(function (key) {
+        var value = claims[key];
+        // iat and exp are seconds since the epoch, not milliseconds.
+        if ((key === 'iat' || key === 'exp') && typeof value === 'number') {
+          value = new Date(value * 1000).toLocaleString();
+        }
+        $('claims').insertAdjacentHTML(
+          'beforeend',
+          '<dt>' + key + '</dt><dd>' + String(value) + '</dd>'
+        );
+      });
+    }
+    $('raw').textContent = JSON.stringify(result, null, 2);
+  }
+
+  // ── The integration itself ─────────────────────────────────────────────────────────────────
+  var sdk = null;
+
+  async function begin(mode) {
+    $('start').disabled = $('scan').disabled = true;
+    try {
+      say('Fetching the SDK auth token…');
+      var apiKey = await fetchToken();
+
+      say('Starting the SDK…');
+      $('host').hidden = false;
+
+      // 1. Initialise. `container` is where the flow renders; `apiKey` is the token from your
+      //    backend. Scanning alone needs no token, but passing it is harmless.
+      sdk = EkycSdk.init(Object.assign(
+        { container: '#ekyc', apiKey: apiKey },
+        localOverrides()
+      ));
+
+      if (mode === 'scan') {
+        // 2a. Card scan only. Returns every field the on-device reader could get; no token or
+        //     transaction needed, and nothing is uploaded.
+        var card = await sdk.scanNid();
+        $('host').hidden = true;
+        $('start').disabled = $('scan').disabled = false;
+        $('nid').value = card.fields.doc_id || '';
+        $('dob').value = card.fields.dob || '';
+        $('name').value = card.fields.name_en || '';
+        say('Card read. Check the details, then start the verification.', 'ok');
+        return;
+      }
+
+      // 2b. The full flow. The SDK runs the NID check, the liveness check and the face match,
+      //     then returns the certificate.
+      var result = await sdk.startVerification({
+        nid: $('nid').value.trim(),
+        dob: $('dob').value.trim(),
+        name: $('name').value.trim(),
+        trx_id: $('trx').value.trim() || undefined
+      });
+
+      // 3. Success. `result.signature` is the certificate — send it to your backend, which
+      //    verifies it against the CA public key and forwards it for approval.
+      showResult(result, true);
+
+    } catch (error) {
+      // startVerification() rejects on failure, and the payload carries a reason and a code.
+      // A thrown Error (no token, no network) lands here too.
+      if (error && (error.errorCode || error.reason)) showResult(error, false);
+      else {
+        say(error && error.message ? error.message : String(error), 'bad');
+        $('host').hidden = true;
+        $('start').disabled = $('scan').disabled = false;
+      }
+    }
+  }
+
+  $('start').onclick = function () { begin('verify'); };
+  $('scan').onclick = function () { begin('scan'); };
+</script>
+</body>
+</html>

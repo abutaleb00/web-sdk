@@ -27,12 +27,33 @@ const { URL } = require('url');
 
 const args = process.argv.slice(2);
 const proxyIndex = args.indexOf('--proxy');
-const proxyTarget = proxyIndex === -1 ? null : args[proxyIndex + 1];
+// Forwarded by default. Neither service accepts a browser on http://localhost — the gateway
+// answers a preflight with 403 and no CORS headers, and the liveness server only answers origins
+// registered with it — so a folder served without forwarding cannot complete a verification at
+// all. `--proxy <url>` overrides the gateway; `--no-proxy` turns forwarding off entirely.
+const proxyTarget = args.includes('--no-proxy')
+  ? null
+  : proxyIndex === -1
+    ? process.env.EKYC_API_TARGET || 'https://testidentity.digitalsignature.com.bd:7000'
+    : args[proxyIndex + 1];
+const padIndex = args.indexOf('--pad');
+const padTarget = args.includes('--no-proxy')
+  ? null
+  : padIndex === -1
+    ? process.env.EKYC_PAD_TARGET || 'https://livenessuat.ecipher.co:8443'
+    : args[padIndex + 1];
 const port = Number(args.find((value) => /^\d+$/.test(value))) || 8080;
 const root = __dirname;
 
-/** Paths that belong to the backend rather than to this folder. */
+/** Paths that belong to the gateway rather than to this folder. */
 const API_PREFIXES = ['/identity11', '/api'];
+
+/**
+ * The liveness signalling prefix. Stripped before forwarding, because the liveness server serves
+ * /config and /offer at its root. Only those two calls pass through here — the video itself is a
+ * peer-to-peer WebRTC connection that never touches this process.
+ */
+const PAD_PREFIX = '/ekyc-pad';
 
 // ── /api/token ─────────────────────────────────────────────────────────────────────────────────
 
@@ -107,8 +128,9 @@ async function issueToken(response) {
   }
 }
 
-function forward(request, response) {
-  const upstream = new URL(request.url, proxyTarget);
+function forward(request, response, target = proxyTarget, stripPrefix = '') {
+  const incoming = stripPrefix ? request.url.slice(stripPrefix.length) || '/' : request.url;
+  const upstream = new URL(incoming, target);
   const client = upstream.protocol === 'https:' ? https : http;
   // origin and referer go no further: the backend answers 403 to anything carrying a browser
   // Origin, which is what this forwarding is here to avoid in the first place.
@@ -127,7 +149,7 @@ function forward(request, response) {
   proxied.on('error', (error) => {
     console.error('proxy error:', error.message);
     response.writeHead(502, { 'Content-Type': 'text/plain' });
-    response.end('Proxy to ' + proxyTarget + ' failed: ' + error.message);
+    response.end('Proxy to ' + target + ' failed: ' + error.message);
   });
   request.pipe(proxied);
 }
@@ -151,6 +173,11 @@ http
     // Before the proxy check: this route is answered here, not forwarded.
     if (url === '/api/token') {
       issueToken(response);
+      return;
+    }
+
+    if (padTarget && url.startsWith(PAD_PREFIX)) {
+      forward(request, response, padTarget, PAD_PREFIX);
       return;
     }
 
@@ -183,4 +210,6 @@ http
           : 'no credentials — add EKYC_CLIENT_ID and EKYC_CLIENT_SECRET to .env beside serve.js')
     );
     if (proxyTarget) console.log('API calls under ' + API_PREFIXES.join(', ') + ' → ' + proxyTarget);
+    if (padTarget) console.log('liveness signalling ' + PAD_PREFIX + ' → ' + padTarget);
+    if (!proxyTarget && !padTarget) console.log('forwarding is off (--no-proxy): API calls will fail from a browser');
   });

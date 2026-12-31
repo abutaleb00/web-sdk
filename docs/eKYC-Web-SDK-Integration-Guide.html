@@ -1,0 +1,743 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>eKYC Web SDK — Integration Guide</title>
+<style>
+  :root{
+    --ink:#14161a; --body:#2c333d; --muted:#616b7a; --faint:#8b94a3;
+    --line:#e2e7ef; --line2:#eef2f7; --bg:#ffffff; --panel:#f7f9fc;
+    --brand:#3f007d; --brand-soft:#f3edfa;
+    --ok:#0a7c55; --ok-soft:#e7f8f1; --warn:#9a5b00; --warn-soft:#fff6e6;
+    --bad:#b02020; --bad-soft:#fdf0f0;
+    --mono:ui-monospace,SFMono-Regular,"SF Mono",Menlo,Consolas,monospace;
+  }
+  *{box-sizing:border-box;}
+  html{-webkit-text-size-adjust:100%;}
+  body{
+    margin:0; background:var(--bg); color:var(--body);
+    font:16px/1.68 "Segoe UI",system-ui,-apple-system,Roboto,Helvetica,Arial,sans-serif;
+  }
+  .sheet{max-width:860px;margin:0 auto;padding:0 32px 96px;}
+  @media(max-width:640px){.sheet{padding:0 18px 64px;}}
+
+  /* ── cover ─────────────────────────────────────────────────────────────────────────────── */
+  .cover{padding:72px 0 40px;border-bottom:3px solid var(--brand);margin-bottom:8px;}
+  .eyebrow{font-size:11.5px;font-weight:700;letter-spacing:2.2px;text-transform:uppercase;color:var(--brand);margin-bottom:18px;}
+  h1{font-size:40px;line-height:1.14;letter-spacing:-1px;color:var(--ink);margin:0 0 14px;font-weight:700;}
+  @media(max-width:640px){h1{font-size:30px;}}
+  .cover p{font-size:17px;color:var(--muted);margin:0;max-width:62ch;}
+  .meta{display:flex;flex-wrap:wrap;gap:28px;margin-top:32px;font-size:12.5px;}
+  .meta div span{display:block;color:var(--faint);text-transform:uppercase;letter-spacing:1px;font-size:10.5px;font-weight:700;margin-bottom:3px;}
+  .meta div strong{color:var(--ink);font-weight:600;}
+
+  /* ── contents ──────────────────────────────────────────────────────────────────────────── */
+  nav.toc{background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:22px 26px;margin:36px 0 8px;}
+  nav.toc h2{font-size:11.5px;letter-spacing:1.6px;text-transform:uppercase;color:var(--muted);margin:0 0 14px;font-weight:700;}
+  nav.toc ol{margin:0;padding-left:20px;columns:2;column-gap:36px;}
+  @media(max-width:640px){nav.toc ol{columns:1;}}
+  nav.toc li{margin:0 0 7px;font-size:14px;break-inside:avoid;}
+  nav.toc a{color:var(--body);text-decoration:none;}
+  nav.toc a:hover{color:var(--brand);text-decoration:underline;}
+
+  /* ── headings ──────────────────────────────────────────────────────────────────────────── */
+  h2.sec{font-size:25px;letter-spacing:-.5px;color:var(--ink);margin:56px 0 8px;padding-top:14px;font-weight:700;}
+  h2.sec .num{color:var(--brand);font-variant-numeric:tabular-nums;margin-right:10px;}
+  h3{font-size:17px;color:var(--ink);margin:32px 0 8px;font-weight:650;letter-spacing:-.2px;}
+  h4{font-size:14px;color:var(--ink);margin:22px 0 6px;font-weight:650;}
+  p{margin:0 0 14px;}
+  ul,ol{margin:0 0 14px;padding-left:22px;}
+  li{margin-bottom:6px;}
+  a{color:var(--brand);}
+  hr{border:0;border-top:1px solid var(--line);margin:48px 0 0;}
+
+  /* ── code ──────────────────────────────────────────────────────────────────────────────── */
+  code{font-family:var(--mono);font-size:.875em;background:var(--line2);padding:2px 5px;border-radius:4px;color:var(--ink);}
+  pre{font-family:var(--mono);font-size:12.5px;line-height:1.62;background:#0d1117;color:#c9d4e4;
+      padding:18px 20px;border-radius:10px;overflow-x:auto;margin:0 0 16px;}
+  pre code{background:none;padding:0;font-size:inherit;color:inherit;}
+  pre .c{color:#7c8798;font-style:italic;} pre .s{color:#8fd4a0;}
+  pre .k{color:#d7a0f5;} pre .n{color:#f0b67f;} pre .p{color:#89c4f4;}
+  .caption{font-size:12px;color:var(--faint);margin:-8px 0 20px;}
+
+  /* ── tables ────────────────────────────────────────────────────────────────────────────── */
+  .tw{overflow-x:auto;margin:0 0 18px;}
+  table{border-collapse:collapse;width:100%;font-size:13.5px;}
+  th,td{text-align:left;padding:9px 13px;border-bottom:1px solid var(--line);vertical-align:top;}
+  th{background:var(--panel);font-weight:650;color:var(--ink);font-size:12px;letter-spacing:.5px;text-transform:uppercase;white-space:nowrap;}
+  tbody tr:last-child td{border-bottom:0;}
+  td code{white-space:nowrap;}
+
+  /* ── callouts ──────────────────────────────────────────────────────────────────────────── */
+  .note{border-left:3px solid;border-radius:0 9px 9px 0;padding:14px 18px;margin:0 0 18px;font-size:14.5px;}
+  .note strong:first-child{display:block;margin-bottom:4px;font-size:12px;letter-spacing:1.1px;text-transform:uppercase;}
+  .note.info{border-color:var(--brand);background:var(--brand-soft);}
+  .note.info strong:first-child{color:var(--brand);}
+  .note.warn{border-color:var(--warn);background:var(--warn-soft);}
+  .note.warn strong:first-child{color:var(--warn);}
+  .note.bad{border-color:var(--bad);background:var(--bad-soft);}
+  .note.bad strong:first-child{color:var(--bad);}
+  .note.ok{border-color:var(--ok);background:var(--ok-soft);}
+  .note.ok strong:first-child{color:var(--ok);}
+  .note :last-child{margin-bottom:0;}
+
+  .check{list-style:none;padding:0;}
+  .check li{position:relative;padding-left:30px;margin-bottom:10px;}
+  .check li::before{content:"";position:absolute;left:0;top:4px;width:17px;height:17px;border:1.5px solid var(--line);border-radius:4px;}
+
+  figure{margin:0 0 22px;}
+  figure svg{width:100%;height:auto;display:block;border:1px solid var(--line);border-radius:11px;background:#fff;}
+
+  footer{margin-top:64px;padding-top:22px;border-top:1px solid var(--line);font-size:12.5px;color:var(--faint);}
+
+  /* ── print ─────────────────────────────────────────────────────────────────────────────── */
+  @media print{
+    body{font-size:10.5pt;line-height:1.5;}
+    .sheet{max-width:none;padding:0;}
+    nav.toc{break-after:page;background:none;}
+    h2.sec{break-after:avoid;font-size:17pt;margin-top:26pt;}
+    h3,h4{break-after:avoid;}
+    pre,table,figure,.note{break-inside:avoid;}
+    pre{background:#f4f6fa;color:#1b2029;border:1px solid #d8dee8;}
+    pre .c{color:#6b7480;} pre .s{color:#0a6b3d;} pre .k{color:#7320a8;} pre .n{color:#a35200;} pre .p{color:#1d5fa8;}
+    a{color:inherit;text-decoration:none;}
+    .cover{padding-top:0;}
+  }
+</style>
+</head>
+<body>
+<div class="sheet">
+
+<header class="cover">
+  <div class="eyebrow">Integration Guide</div>
+  <h1>eKYC Web SDK</h1>
+  <p>
+    Identity verification for web applications: National ID capture and on-device reading,
+    server-side liveness detection, face matching, and a digitally signed verification certificate.
+  </p>
+  <div class="meta">
+    <div><span>Version</span><strong>1.1.0</strong></div>
+    <div><span>API</span><strong>identity11 · v11</strong></div>
+    <div><span>Audience</span><strong>Integration engineers</strong></div>
+    <div><span>Status</span><strong>UAT</strong></div>
+  </div>
+</header>
+
+<nav class="toc">
+  <h2>Contents</h2>
+  <ol>
+    <li><a href="#overview">Overview</a></li>
+    <li><a href="#architecture">Architecture and trust boundaries</a></li>
+    <li><a href="#prereq">Prerequisites</a></li>
+    <li><a href="#install">Installation and hosting</a></li>
+    <li><a href="#auth">Authentication</a></li>
+    <li><a href="#api">API reference</a></li>
+    <li><a href="#result">The result payload</a></li>
+    <li><a href="#certificate">Verifying the certificate</a></li>
+    <li><a href="#config">Configuration</a></li>
+    <li><a href="#errors">Errors and failure handling</a></li>
+    <li><a href="#sample">Running the sample</a></li>
+    <li><a href="#support">Browser support and CSP</a></li>
+    <li><a href="#troubleshooting">Troubleshooting</a></li>
+    <li><a href="#checklist">Go-live checklist</a></li>
+  </ol>
+</nav>
+
+<!-- ══ 1 ════════════════════════════════════════════════════════════════════════════════ -->
+<h2 class="sec" id="overview"><span class="num">1</span>Overview</h2>
+
+<p>
+  The eKYC Web SDK embeds a complete identity-verification journey into a web application. It
+  renders its own screens into a container element you provide, drives the verification against the
+  eKYC gateway, and returns a digitally signed certificate attesting to the outcome.
+</p>
+
+<p>The SDK performs four things:</p>
+
+<div class="tw"><table>
+  <thead><tr><th>Stage</th><th>What happens</th><th>Where it runs</th></tr></thead>
+  <tbody>
+    <tr><td><strong>Card reading</strong></td><td>Reads the printed fields from photographs of an NID card</td><td>On the device — no image leaves the browser for this step</td></tr>
+    <tr><td><strong>NID validation</strong></td><td>Validates the NID, date of birth and name against the Election Commission record</td><td>eKYC gateway</td></tr>
+    <tr><td><strong>Liveness</strong></td><td>Confirms a live person is present, through an interactive challenge</td><td>Liveness server, over WebRTC</td></tr>
+    <tr><td><strong>Face match</strong></td><td>Compares the captured selfie against the NID photograph</td><td>Liveness server and gateway</td></tr>
+  </tbody>
+</table></div>
+
+<div class="note info">
+  <strong>Design principle</strong>
+  <p>
+    Every verification decision is made on a server. The browser captures and displays; it holds no
+    biometric model, no threshold and no vote. A user who modifies the page cannot influence the
+    outcome, and the result shown in the browser is for display only — your approval logic must read
+    your own server-side record.
+  </p>
+</div>
+
+<!-- ══ 2 ════════════════════════════════════════════════════════════════════════════════ -->
+<h2 class="sec" id="architecture"><span class="num">2</span>Architecture and trust boundaries</h2>
+
+<p>Five parties participate. Your page talks to three of them; the rest is server-to-server.</p>
+
+<figure>
+<svg viewBox="0 0 820 420" role="img" aria-label="Sequence diagram of the verification flow">
+  <defs>
+    <marker id="a" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto">
+      <path d="M0 0 L10 5 L0 10 z" fill="#5b6472"/>
+    </marker>
+    <marker id="ab" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto">
+      <path d="M0 0 L10 5 L0 10 z" fill="#3f007d"/>
+    </marker>
+  </defs>
+  <g font-family="Segoe UI, system-ui, sans-serif" font-size="11.5">
+    <!-- lifelines -->
+    <g fill="#14161a" font-size="11" font-weight="700" text-anchor="middle">
+      <rect x="18"  y="14" width="112" height="30" rx="7" fill="#f3edfa" stroke="#3f007d"/>
+      <text x="74"  y="33" fill="#3f007d">Your page</text>
+      <rect x="166" y="14" width="112" height="30" rx="7" fill="#f7f9fc" stroke="#e2e7ef"/>
+      <text x="222" y="33">Your backend</text>
+      <rect x="314" y="14" width="112" height="30" rx="7" fill="#f7f9fc" stroke="#e2e7ef"/>
+      <text x="370" y="33">eKYC gateway</text>
+      <rect x="462" y="14" width="112" height="30" rx="7" fill="#f7f9fc" stroke="#e2e7ef"/>
+      <text x="518" y="29">Liveness</text><text x="518" y="40">server</text>
+      <rect x="610" y="14" width="112" height="30" rx="7" fill="#f7f9fc" stroke="#e2e7ef"/>
+      <text x="666" y="33">CA</text>
+    </g>
+    <g stroke="#e2e7ef" stroke-dasharray="3 4">
+      <line x1="74" y1="44" x2="74" y2="398"/><line x1="222" y1="44" x2="222" y2="398"/>
+      <line x1="370" y1="44" x2="370" y2="398"/><line x1="518" y1="44" x2="518" y2="398"/>
+      <line x1="666" y1="44" x2="666" y2="398"/>
+    </g>
+    <g fill="#2c333d" font-size="10.5">
+      <!-- 1 token -->
+      <line x1="74" y1="72" x2="216" y2="72" stroke="#3f007d" marker-end="url(#ab)"/>
+      <text x="80" y="66" fill="#3f007d">1 · request SDK token</text>
+      <line x1="222" y1="96" x2="364" y2="96" stroke="#5b6472" marker-end="url(#a)"/>
+      <text x="228" y="90">client-id / client-secret</text>
+      <line x1="364" y1="118" x2="80" y2="118" stroke="#5b6472" stroke-dasharray="4 3" marker-end="url(#a)"/>
+      <text x="86" y="112">short-lived token</text>
+      <!-- 2 nid -->
+      <line x1="74" y1="152" x2="364" y2="152" stroke="#3f007d" marker-end="url(#ab)"/>
+      <text x="80" y="146" fill="#3f007d">2 · NID + DOB + name  →  EC validation</text>
+      <line x1="364" y1="174" x2="80" y2="174" stroke="#5b6472" stroke-dasharray="4 3" marker-end="url(#a)"/>
+      <text x="86" y="168">transactionId</text>
+      <!-- 3 liveness -->
+      <line x1="74" y1="208" x2="512" y2="208" stroke="#3f007d" marker-end="url(#ab)"/>
+      <text x="80" y="202" fill="#3f007d">3 · video over WebRTC  (X-Transaction-Id)</text>
+      <line x1="512" y1="230" x2="80" y2="230" stroke="#5b6472" stroke-dasharray="4 3" marker-end="url(#a)"/>
+      <text x="86" y="224">challenges, progress, verdict</text>
+      <!-- 4 face match -->
+      <line x1="518" y1="262" x2="376" y2="262" stroke="#5b6472" marker-end="url(#a)"/>
+      <text x="300" y="256" text-anchor="end">4 · selfie for face match</text>
+      <line x1="370" y1="288" x2="660" y2="288" stroke="#5b6472" marker-end="url(#a)"/>
+      <text x="376" y="282">sign the verification</text>
+      <!-- 5 result -->
+      <line x1="74" y1="322" x2="364" y2="322" stroke="#3f007d" marker-end="url(#ab)"/>
+      <text x="80" y="316" fill="#3f007d">5 · transaction-result  { transactionId }</text>
+      <line x1="364" y1="344" x2="80" y2="344" stroke="#5b6472" stroke-dasharray="4 3" marker-end="url(#a)"/>
+      <text x="86" y="338">signed certificate</text>
+      <!-- 6 verify -->
+      <line x1="74" y1="378" x2="216" y2="378" stroke="#3f007d" marker-end="url(#ab)"/>
+      <text x="80" y="372" fill="#3f007d">6 · certificate  →  verify against CA public key</text>
+    </g>
+  </g>
+</svg>
+</figure>
+<p class="caption">Solid arrows are calls the SDK or your application makes; dashed arrows are responses.</p>
+
+<h3>What your page must be able to reach</h3>
+
+<div class="tw"><table>
+  <thead><tr><th>Host</th><th>Purpose</th><th>Called by</th></tr></thead>
+  <tbody>
+    <tr><td>Your own backend</td><td>Issues the SDK auth token</td><td>Your page, before <code>init()</code></td></tr>
+    <tr><td>eKYC gateway</td><td>NID validation, verification result</td><td>The SDK</td></tr>
+    <tr><td>Liveness server</td><td>WebRTC signalling, then peer-to-peer video</td><td>The SDK</td></tr>
+  </tbody>
+</table></div>
+
+<div class="note warn">
+  <strong>Origin registration</strong>
+  <p>
+    The liveness server only accepts browsers whose page address has been registered with it,
+    <em>including the port</em>. Provide every address your application is served from — production,
+    staging and any test host — to the eKYC team before integration testing. An unregistered origin
+    receives <code>403</code> regardless of how valid the token is.
+  </p>
+</div>
+
+<!-- ══ 3 ════════════════════════════════════════════════════════════════════════════════ -->
+<h2 class="sec" id="prereq"><span class="num">3</span>Prerequisites</h2>
+
+<h3>Provided to you by the eKYC team</h3>
+<div class="tw"><table>
+  <thead><tr><th>Item</th><th>Notes</th></tr></thead>
+  <tbody>
+    <tr><td>Partner <code>client-id</code> and <code>client-secret</code></td><td>Used by <em>your backend only</em>, never in a page</td></tr>
+    <tr><td>Gateway base URL</td><td>UAT: <code>https://testidentity.digitalsignature.com.bd:7000/identity11/</code></td></tr>
+    <tr><td>Liveness server URL</td><td>UAT: <code>https://livenessuat.ecipher.co:8443</code></td></tr>
+    <tr><td>CA verification public key</td><td>RSA-2048+ (RS256). Pinned in your backend to verify certificates</td></tr>
+    <tr><td>Face-match score threshold</td><td>The minimum <code>fr_result</code> your institution accepts</td></tr>
+  </tbody>
+</table></div>
+
+<h3>Provided by you to the eKYC team</h3>
+<ul>
+  <li>Every origin your application is served from, with port — for liveness registration.</li>
+  <li>The transaction-id convention your systems use, if you have one.</li>
+</ul>
+
+<h3>Environment requirements</h3>
+<ul>
+  <li><strong>HTTPS.</strong> The camera requires a secure context. <code>http://localhost</code> is
+      also accepted, for development only.</li>
+  <li><strong>A backend able to hold secrets</strong>, to issue the SDK token and verify certificates.</li>
+  <li><strong>Outbound network access</strong> to the gateway and liveness hosts from the browser.</li>
+</ul>
+
+<!-- ══ 4 ════════════════════════════════════════════════════════════════════════════════ -->
+<h2 class="sec" id="install"><span class="num">4</span>Installation and hosting</h2>
+
+<h3>4.1 &nbsp;Script tag</h3>
+<p>The standalone bundle carries React and every screen. It publishes one global, <code>EkycSdk</code>.</p>
+<pre><code>&lt;div id="ekyc"&gt;&lt;/div&gt;
+&lt;script src="/ekyc-sdk.js"&gt;&lt;/script&gt;</code></pre>
+
+<h3>4.2 &nbsp;npm</h3>
+<pre><code><span class="k">import</span> EkycSdk <span class="k">from</span> <span class="s">"ekyc-sdk"</span>;              <span class="c">// the same object as the global</span>
+<span class="k">import</span> { EkycSDK } <span class="k">from</span> <span class="s">"ekyc-sdk"</span>;          <span class="c">// a React component, if you use React</span></code></pre>
+
+<h3>4.3 &nbsp;Files to host alongside your page</h3>
+<div class="tw"><table>
+  <thead><tr><th>Path</th><th>Contents</th><th>Size</th></tr></thead>
+  <tbody>
+    <tr><td><code>/ekyc-sdk.js</code></td><td>The SDK bundle</td><td>~440 KB</td></tr>
+    <tr><td><code>/sdk-config.json</code></td><td>Flow, copy, endpoints and theme</td><td>~9 KB</td></tr>
+    <tr><td><code>/nid-ocr/</code></td><td>Card-reading model and charset</td><td>~2.5 MB</td></tr>
+    <tr><td><code>/ort/</code></td><td>ONNX runtime (WebAssembly)</td><td>~12.4 MB — serve gzipped</td></tr>
+  </tbody>
+</table></div>
+<p>
+  Serve <code>.wasm</code> as <code>application/wasm</code>. The runtime and model are cached
+  immutably after first visit. The liveness step downloads nothing — it has no client-side model.
+</p>
+
+<!-- ══ 5 ════════════════════════════════════════════════════════════════════════════════ -->
+<h2 class="sec" id="auth"><span class="num">5</span>Authentication</h2>
+
+<p>
+  The SDK operates only with a valid auth token. Your backend obtains it and passes it to the page;
+  the page never sees the partner credentials.
+</p>
+
+<pre><code><span class="c">// Your backend — server side only</span>
+GET {gateway}/api/v9/bpl/partner-tokens/ekyc
+Headers:
+  client-id:     &lt;your partner client id&gt;
+  client-secret: &lt;your partner client secret&gt;
+
+<span class="c">// Response</span>
+{ <span class="p">"status"</span>: <span class="s">"success"</span>, <span class="p">"message"</span>: <span class="s">"OK"</span>,
+  <span class="p">"data"</span>: { <span class="p">"token"</span>: <span class="s">"eyJhbGciOi…"</span>, <span class="p">"expiry"</span>: <span class="n">1750600000</span> } }</code></pre>
+
+<div class="note warn">
+  <strong>Note the version</strong>
+  <p>
+    The token endpoint is <code>api/<strong>v9</strong></code>, not v11, even though it sits under
+    the <code>identity11</code> context root. Requesting <code>api/v11/bpl/partner-tokens/ekyc</code>
+    returns <code>403</code>. Every other endpoint in this guide is v11.
+  </p>
+</div>
+
+<p><code>expiry</code> is a Unix timestamp in <strong>seconds</strong>, not a duration. Return only
+the token and its expiry to the page:</p>
+
+<pre><code><span class="c">// Your page</span>
+<span class="k">const</span> { apiKey } = <span class="k">await</span> (<span class="k">await</span> fetch(<span class="s">"/api/token"</span>)).json();
+<span class="k">const</span> sdk = EkycSdk.init({ container: <span class="s">"#ekyc"</span>, apiKey });</code></pre>
+
+<div class="note bad">
+  <strong>Never do this</strong>
+  <p>
+    Do not place <code>client-id</code> or <code>client-secret</code> in page source, in
+    <code>sdk-config.json</code>, or in any file the browser can fetch. A credential in a page is a
+    credential anyone can read. The SDK deliberately ships with none and ignores any it finds in a
+    server-supplied configuration.
+  </p>
+</div>
+
+<!-- ══ 6 ════════════════════════════════════════════════════════════════════════════════ -->
+<h2 class="sec" id="api"><span class="num">6</span>API reference</h2>
+
+<h3>6.1 &nbsp;<code>EkycSdk.init(options)</code></h3>
+<div class="tw"><table>
+  <thead><tr><th>Option</th><th>Type</th><th>Description</th></tr></thead>
+  <tbody>
+    <tr><td><code>container</code></td><td>selector / element</td><td>Where the flow renders. Required in practice; one is created if omitted.</td></tr>
+    <tr><td><code>apiKey</code></td><td>string</td><td>The auth token from §5. Not needed for card scanning alone.</td></tr>
+    <tr><td><code>configUrl</code></td><td>string</td><td>Where to fetch <code>sdk-config.json</code>. Default <code>/sdk-config.json</code>.</td></tr>
+    <tr><td><code>config</code></td><td>object</td><td>Inline overrides, merged over the file. Highest precedence.</td></tr>
+    <tr><td><code>baseUrl</code>, <code>apis</code>, <code>theme</code>, <code>branding</code>, <code>features</code>, <code>flows</code></td><td>object</td><td>Shorthand for the same keys inside <code>config</code>.</td></tr>
+    <tr><td><code>screenHeight</code></td><td>CSS length</td><td>Overrides the measured container height.</td></tr>
+  </tbody>
+</table></div>
+
+<h3>6.2 &nbsp;<code>scanNid()</code> — read a card, nothing else</h3>
+<p>Opens the scanner and resolves with every field the on-device reader could extract. Requires no
+auth token and uploads nothing.</p>
+<pre><code><span class="k">const</span> card = <span class="k">await</span> sdk.scanNid();
+
+card.fields = {
+  <span class="p">doc_id</span>:      <span class="s">"1234567890123"</span>,
+  <span class="p">name_en</span>:     <span class="s">"MD MANIR HOSSAIN"</span>,
+  <span class="p">name_bn</span>:     <span class="s">"…"</span>,
+  <span class="p">dob</span>:         <span class="s">"01/12/1992"</span>,        <span class="c">// dd/mm/yyyy</span>
+  <span class="p">father_name</span>: <span class="s">"…"</span>,
+  <span class="p">mother_name</span>: <span class="s">"…"</span>,
+  <span class="p">doc_type</span>:    <span class="s">"Nid"</span>,
+  <span class="p">doc_expiary</span>: <span class="s">""</span>,
+  <span class="p">Address</span>:     <span class="s">"…"</span>
+}</code></pre>
+<p>
+  Keep the whole object and use the subset you need. If a scan is cancelled or the card cannot be
+  read, fall back to letting the customer type the details.
+</p>
+
+<h3>6.3 &nbsp;<code>startVerification(options)</code> — the full flow</h3>
+<pre><code><span class="k">const</span> result = <span class="k">await</span> sdk.startVerification({
+  nid:    <span class="s">"1234567890123"</span>,
+  dob:    <span class="s">"01/12/1992"</span>,              <span class="c">// dd/mm/yyyy or yyyy-mm-dd</span>
+  name:   <span class="s">"MD MANIR HOSSAIN"</span>,
+  trx_id: <span class="s">"your-reference-0001"</span>,     <span class="c">// YOUR transaction id — see below</span>
+
+  onVerificationSuccess: (result) =&gt; {},
+  onVerificationFailed:  (error)  =&gt; {},
+  onError:               (error)  =&gt; {}
+});</code></pre>
+<p>Callbacks and the returned promise carry the same payload; use whichever suits your codebase.</p>
+
+<div class="note info">
+  <strong>Always pass trx_id</strong>
+  <p>
+    <code>trx_id</code> is <em>your</em> reference. It is embedded in the signed certificate as the
+    <code>trx_id</code> claim, which is how you later prove the certificate belongs to this
+    verification and not a replayed one. If you omit it the SDK generates a stand-in so the flow can
+    proceed and logs a warning — but that id means nothing to your systems, so the replay check in
+    §8 cannot be performed.
+  </p>
+</div>
+
+<h3>6.4 &nbsp;Other methods</h3>
+<div class="tw"><table>
+  <thead><tr><th>Method</th><th>Purpose</th></tr></thead>
+  <tbody>
+    <tr><td><code>setToken(token)</code></td><td>Supply or refresh the auth token after <code>init()</code>.</td></tr>
+    <tr><td><code>setTheme(theme)</code></td><td>Repaint without restarting the flow.</td></tr>
+    <tr><td><code>getConfig()</code></td><td>The resolved configuration, after all merge layers.</td></tr>
+    <tr><td><code>close()</code></td><td>Unmount and release the camera.</td></tr>
+    <tr><td><code>destroy()</code></td><td><code>close()</code>, and reset configuration to defaults.</td></tr>
+  </tbody>
+</table></div>
+
+<!-- ══ 7 ════════════════════════════════════════════════════════════════════════════════ -->
+<h2 class="sec" id="result"><span class="num">7</span>The result payload</h2>
+
+<pre><code>onVerificationSuccess: (result) =&gt; {
+  result.nid;                <span class="c">// as verified</span>
+  result.dob;                <span class="c">// dd/mm/yyyy</span>
+  result.name;
+  result.trx_id;             <span class="c">// YOUR reference, as passed in</span>
+  result.transactionId;      <span class="c">// the face-match transaction</span>
+
+  result.signature;          <span class="c">// the certificate — a compact JWS</span>
+  result.signatureClaims;    <span class="c">// its payload, decoded (NOT verified)</span>
+  result.signatureHeader;    <span class="c">// alg, kid, x5c certificate chain</span>
+
+  result.data;               <span class="c">// raw server responses</span>
+}</code></pre>
+
+<h3>7.1 &nbsp;Certificate claims</h3>
+<p><code>signatureClaims</code> contains the signed verification record:</p>
+
+<div class="tw"><table>
+  <thead><tr><th>Claim</th><th>Meaning</th><th>Example</th></tr></thead>
+  <tbody>
+    <tr><td><code>sub</code></td><td>The verified NID number</td><td><code>5539900158</code></td></tr>
+    <tr><td><code>name</code></td><td>Name in English</td><td><code>MOHAMMAD ABU TALEB</code></td></tr>
+    <tr><td><code>dob</code></td><td>Date of birth</td><td><code>15/07/1991</code></td></tr>
+    <tr><td><code>fathers_name</code>, <code>mothers_name</code></td><td>Parents, as recorded</td><td>Bangla script</td></tr>
+    <tr><td><code>nid_result</code>, <code>name_result</code>, <code>dob_result</code></td><td><code>1</code> matched, <code>0</code> not</td><td><code>1</code></td></tr>
+    <tr><td><code>fr_result</code></td><td>Face-match score, as a percentage string</td><td><code>"88.93%"</code></td></tr>
+    <tr><td><code>fr_trn_id</code>, <code>fr_time</code></td><td>Face-match transaction and time</td><td><code>dd/MM/yyyy HH:mm</code></td></tr>
+    <tr><td><code>trx_id</code></td><td>Your reference, echoed back</td><td><code>your-reference-0001</code></td></tr>
+    <tr><td><code>ec_trx_id</code></td><td>Election Commission transaction</td><td>UUID</td></tr>
+    <tr><td><code>iss</code></td><td>Issuing authority</td><td><code>BPSCA</code></td></tr>
+    <tr><td><code>iat</code>, <code>exp</code></td><td>Issued-at and expiry, in <strong>seconds</strong></td><td>Short-lived</td></tr>
+  </tbody>
+</table></div>
+
+<div class="note warn">
+  <strong>Decoded is not verified</strong>
+  <p>
+    <code>signatureClaims</code> is the certificate's contents, not proof of them. Anyone can decode
+    a JWS. Treat these values as untrusted until your backend has verified the signature as
+    described in §8, and never make an approval decision from them in the browser.
+  </p>
+</div>
+
+<!-- ══ 8 ════════════════════════════════════════════════════════════════════════════════ -->
+<h2 class="sec" id="certificate"><span class="num">8</span>Verifying the certificate</h2>
+
+<p>
+  <code>result.signature</code> is a JSON Web Signature in compact serialization
+  (<code>typ: jose+json</code>, <code>alg: RS256</code>): three base64url segments carrying the
+  signing certificate chain, the claims, and the signature. Forward it to your backend and verify it
+  there, where the CA public key is pinned.
+</p>
+
+<h3>8.1 &nbsp;Required checks</h3>
+<ol>
+  <li><strong>Signature.</strong> Verify against the CA verification public key using the algorithm
+      named in the header. A failure means the certificate is forged or altered — reject it.</li>
+  <li><strong>Issuer.</strong> <code>iss</code> is the expected CA.</li>
+  <li><strong>Validity window.</strong> The current time is between <code>iat</code> and
+      <code>exp</code>. Reject expired certificates; they are deliberately short-lived.</li>
+  <li><strong>Identity binding.</strong> <code>sub</code> equals the NID and <code>dob</code> equals
+      the date of birth your application collected. This binds the proof to this specific person.</li>
+  <li><strong>Replay protection.</strong> <code>trx_id</code> and <code>fr_trn_id</code> match this
+      verification session, not an earlier one.</li>
+  <li><strong>Score.</strong> <code>fr_result</code> meets your institution's threshold.</li>
+</ol>
+<p>Only when all six pass should the verification be treated as successful.</p>
+
+<pre><code><span class="c">// Backend, illustrative</span>
+<span class="k">const</span> jwt = parseJws(result.signature);
+assert(verify(jwt, CA_PUBLIC_KEY),            <span class="s">"forged or tampered certificate"</span>);
+assert(jwt.claims.iss === EXPECTED_ISSUER,    <span class="s">"unexpected issuer"</span>);
+assert(now &lt; jwt.claims.exp * <span class="n">1000</span>,           <span class="s">"certificate expired"</span>);
+assert(jwt.claims.sub === session.nid,        <span class="s">"NID mismatch"</span>);
+assert(jwt.claims.dob === session.dob,        <span class="s">"DOB mismatch"</span>);
+assert(jwt.claims.trx_id === session.trxId,   <span class="s">"replay or wrong session"</span>);
+assert(parseFloat(jwt.claims.fr_result) &gt;= THRESHOLD, <span class="s">"score below threshold"</span>);</code></pre>
+
+<div class="note bad">
+  <strong>Why this cannot be done in the browser</strong>
+  <p>
+    Verification requires a pinned public key and a trust decision. A page can be modified by the
+    person using it, so a check performed there proves nothing to your institution. The SDK
+    therefore decodes the certificate for display and convenience, and stops short of asserting
+    anything about it.
+  </p>
+</div>
+
+<!-- ══ 9 ════════════════════════════════════════════════════════════════════════════════ -->
+<h2 class="sec" id="config"><span class="num">9</span>Configuration</h2>
+
+<p>
+  One JSON document drives the screens, copy, endpoints and theme. It resolves from four layers,
+  later winning over earlier: the bundled default, <code>/sdk-config.json</code> on your origin, the
+  remote configuration API (only when enabled), and whatever you pass to <code>init()</code>.
+</p>
+
+<h3>9.1 &nbsp;Endpoints</h3>
+<pre><code>{
+  <span class="p">"baseUrl"</span>: <span class="s">"https://testidentity.digitalsignature.com.bd:7000/identity11/"</span>,
+  <span class="p">"apis"</span>: {
+    <span class="p">"auth_token"</span>:         <span class="s">"api/v9/bpl/partner-tokens/ekyc"</span>,   <span class="c">// v9 — see §5</span>
+    <span class="p">"nid_submit"</span>:         <span class="s">"api/v11/nid-face-verification"</span>,
+    <span class="p">"transaction_result"</span>: <span class="s">"api/v11/transaction-result"</span>,
+    <span class="p">"ui_config"</span>:          <span class="s">"api/v11/web-config"</span>
+  }
+}</code></pre>
+
+<h3>9.2 &nbsp;Which screens run</h3>
+<div class="tw"><table>
+  <thead><tr><th>Feature flag</th><th>Default</th><th>Effect when false</th></tr></thead>
+  <tbody>
+    <tr><td><code>enableWelcome</code></td><td>true</td><td>Starts at the first functional screen</td></tr>
+    <tr><td><code>enableOcr</code></td><td>true</td><td>No card scanner; details are typed</td></tr>
+    <tr><td><code>enableNid</code></td><td>true</td><td>No review form</td></tr>
+    <tr><td><code>enableFaceMatch</code></td><td>true</td><td>No liveness step</td></tr>
+    <tr><td><code>enableResultScreen</code></td><td>true</td><td>Returns to your app immediately</td></tr>
+  </tbody>
+</table></div>
+
+<h3>9.3 &nbsp;Liveness</h3>
+<div class="tw"><table>
+  <thead><tr><th>Key</th><th>Default</th><th>Purpose</th></tr></thead>
+  <tbody>
+    <tr><td><code>pad_base_url</code></td><td>UAT host</td><td>Where the liveness server lives</td></tr>
+    <tr><td><code>relay_only</code></td><td><code>false</code></td><td>Force TURN, for networks that block peer-to-peer</td></tr>
+    <tr><td><code>session_timeout_seconds</code></td><td><code>250</code></td><td>Client-side backstop for one attempt</td></tr>
+    <tr><td><code>voice_enabled</code></td><td><code>true</code></td><td>Speak each instruction aloud</td></tr>
+    <tr><td><code>voice_lang</code>, <code>voice_rate</code></td><td><code>en-US</code>, <code>1</code></td><td>Voice selection and speed</td></tr>
+  </tbody>
+</table></div>
+
+<div class="note info">
+  <strong>The challenges are not configurable</strong>
+  <p>
+    Which actions the customer is asked to perform, in what order, and how strictly they are judged
+    are decided by the liveness server. The SDK displays the instruction it receives, verbatim, and
+    speaks it. Requests to change the challenge set go to the eKYC team, not into this configuration.
+  </p>
+</div>
+
+<!-- ══ 10 ═══════════════════════════════════════════════════════════════════════════════ -->
+<h2 class="sec" id="errors"><span class="num">10</span>Errors and failure handling</h2>
+
+<pre><code>onVerificationFailed: (error) =&gt; {
+  error.errorCode;   <span class="c">// a stable code, see below</span>
+  error.reason;      <span class="c">// a message suitable for the customer</span>
+  error.trx_id;
+}</code></pre>
+
+<div class="tw"><table>
+  <thead><tr><th>Code</th><th>Meaning</th><th>Suggested handling</th></tr></thead>
+  <tbody>
+    <tr><td><code>E100</code></td><td>Card could not be read</td><td>Offer a retake, or let the customer type the details</td></tr>
+    <tr><td><code>E101</code></td><td>NID or date of birth did not match</td><td>Let the customer correct the details</td></tr>
+    <tr><td><code>E102</code></td><td>Election Commission lookup timed out</td><td>Retry later; the record may still exist</td></tr>
+    <tr><td><code>E103</code></td><td>Liveness or face match failed</td><td>Allow a retry if the service permits one</td></tr>
+    <tr><td><code>E500</code></td><td>Unexpected error</td><td>Log and escalate</td></tr>
+  </tbody>
+</table></div>
+
+<h3>Liveness outcomes</h3>
+<div class="tw"><table>
+  <thead><tr><th>Status</th><th>Meaning</th></tr></thead>
+  <tbody>
+    <tr><td><code>SPOOF_SUSPECTED</code></td><td>A photograph or screen was presented instead of a face</td></tr>
+    <tr><td><code>FACE_MISMATCH</code></td><td>The face did not match the NID photograph</td></tr>
+    <tr><td><code>CHALLENGE_FAILED</code></td><td>The actions were not completed in time</td></tr>
+    <tr><td><code>REVIEW_REQUIRED</code></td><td>More than one person was in view</td></tr>
+    <tr><td><code>INSUFFICIENT_DATA</code></td><td>Lighting, framing or video quality was inadequate</td></tr>
+  </tbody>
+</table></div>
+
+<!-- ══ 11 ═══════════════════════════════════════════════════════════════════════════════ -->
+<h2 class="sec" id="sample"><span class="num">11</span>Running the sample</h2>
+
+<p>
+  A complete working integration ships beside this document as <code>quickstart.html</code>. It is
+  written to be read: the script is roughly sixty lines and every one corresponds to something a
+  real integration needs.
+</p>
+
+<pre><code>node serve.js                 <span class="c"># then open http://localhost:8080/quickstart.html</span>
+start-demo.bat                <span class="c"># Windows — same thing</span></code></pre>
+
+<p>The bundled server does three things a plain static host does not:</p>
+<ul>
+  <li>Answers <code>/api/token</code> using the credentials in <code>.env</code>, standing in for
+      your backend.</li>
+  <li>Forwards <code>/identity11/*</code> to the gateway, which refuses browser origins.</li>
+  <li>Forwards <code>/ekyc-pad/*</code> to the liveness server, whose origin allow-list will not
+      contain <code>localhost</code>. Only the two signalling calls pass through; the video itself is
+      peer-to-peer.</li>
+</ul>
+
+<p>Put your partner credentials in <code>.env</code> beside <code>serve.js</code>:</p>
+<pre><code>EKYC_CLIENT_ID=your-partner-client-id
+EKYC_CLIENT_SECRET=your-partner-client-secret</code></pre>
+
+<p>
+  <code>demo.html</code> in the same folder is a developer sandbox: it mounts the SDK beside a live
+  editor for colours, endpoints and the raw configuration, which is the quickest way to see what a
+  configuration change does.
+</p>
+
+<!-- ══ 12 ═══════════════════════════════════════════════════════════════════════════════ -->
+<h2 class="sec" id="support"><span class="num">12</span>Browser support and CSP</h2>
+
+<div class="tw"><table>
+  <thead><tr><th>Browser</th><th>Minimum</th></tr></thead>
+  <tbody>
+    <tr><td>Chrome / Edge</td><td>90+</td></tr>
+    <tr><td>Firefox</td><td>90+</td></tr>
+    <tr><td>Safari (macOS / iOS)</td><td>15.4+</td></tr>
+  </tbody>
+</table></div>
+<p>
+  WebRTC, <code>getUserMedia</code> and WebAssembly are all required. No COOP or COEP headers are
+  needed — the runtime is single-threaded by design.
+</p>
+
+<h4>Content Security Policy</h4>
+<pre><code>script-src  'self' 'wasm-unsafe-eval';
+connect-src 'self' &lt;gateway-host&gt; &lt;liveness-host&gt;;
+media-src   'self' blob:;
+img-src     'self' data: blob:;</code></pre>
+
+<!-- ══ 13 ═══════════════════════════════════════════════════════════════════════════════ -->
+<h2 class="sec" id="troubleshooting"><span class="num">13</span>Troubleshooting</h2>
+
+<div class="tw"><table>
+  <thead><tr><th>Symptom</th><th>Cause and remedy</th></tr></thead>
+  <tbody>
+    <tr>
+      <td>“No auth token. This backend does not issue one to the browser”</td>
+      <td>No token was passed. Fetch one on your backend and pass it as <code>apiKey</code> (§5).</td>
+    </tr>
+    <tr>
+      <td>Liveness stops at <em>Contacting the verification service</em></td>
+      <td>The liveness server is unreachable or your origin is not registered. Confirm registration, including the port.</td>
+    </tr>
+    <tr>
+      <td><code>403</code> from the liveness server</td>
+      <td>Unregistered origin, or the transaction is not ready for a face check — the NID step must complete first.</td>
+    </tr>
+    <tr>
+      <td><em>Connected — waiting for the first instruction</em>, then a timeout</td>
+      <td>Signalling succeeded but the video could not get through. Set <code>relay_only: true</code> to force TURN.</td>
+    </tr>
+    <tr>
+      <td>The camera never opens</td>
+      <td>The page is not in a secure context. Serve over HTTPS, or use <code>localhost</code>.</td>
+    </tr>
+    <tr>
+      <td>Card reading never finishes loading</td>
+      <td><code>/ort/</code> or <code>/nid-ocr/</code> is not reachable, or <code>.wasm</code> is served with the wrong media type.</td>
+    </tr>
+    <tr>
+      <td><code>403</code> on the token request</td>
+      <td>The token endpoint is <code>api/v9</code>, not v11 (§5).</td>
+    </tr>
+    <tr>
+      <td>Spoken instructions are silent</td>
+      <td>The device has no installed voice, or the customer has muted them from the header. The screen always carries the text.</td>
+    </tr>
+  </tbody>
+</table></div>
+
+<!-- ══ 14 ═══════════════════════════════════════════════════════════════════════════════ -->
+<h2 class="sec" id="checklist"><span class="num">14</span>Go-live checklist</h2>
+
+<ul class="check">
+  <li>Partner credentials are held only on your backend, never in page source or configuration.</li>
+  <li>Your backend issues short-lived tokens; the page receives nothing else.</li>
+  <li>Every production and staging origin is registered with the liveness server, with ports.</li>
+  <li>The application is served over HTTPS.</li>
+  <li><code>/ort/</code> and <code>/nid-ocr/</code> are hosted and <code>.wasm</code> is served as <code>application/wasm</code>.</li>
+  <li>Your own <code>trx_id</code> is passed to every <code>startVerification()</code> call.</li>
+  <li>The CA verification public key is pinned in your backend.</li>
+  <li>All six certificate checks in §8 are implemented server-side.</li>
+  <li>The face-match threshold is agreed with the eKYC team and enforced on your side.</li>
+  <li>Approval decisions read your server-side record, not the browser result.</li>
+  <li>Failure codes are mapped to customer-facing messages and a retry policy.</li>
+  <li>Endpoints are pointed at production, not UAT.</li>
+</ul>
+
+<hr>
+<footer>
+  <p>
+    eKYC Web SDK · Integration Guide · Version 1.1.0 · API <code>identity11</code> v11.<br>
+    The sample integration referenced in §11 ships as <code>quickstart.html</code>; the complete
+    configuration reference ships as <code>config.html</code>.
+  </p>
+</footer>
+
+</div>
+</body>
+</html>
