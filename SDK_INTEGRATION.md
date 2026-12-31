@@ -297,6 +297,7 @@ text, disabled fills) are derived, so changing `brand.primaryColor` alone rebran
 | Flow document | Web SDK | Status |
 |---|---|---|
 | Step 1 — user enters **or scans** NID & DOB | `scanNid()` returns `card.fields`; or the `nid_info` screen for typing | done |
+| Step 1 — a cancelled or failed scan falls back to typing | `flows.ocr.allow_manual_entry` (true by default) keeps the form reachable from the scanner | done |
 | Step 1 — scanning needs no auth token | `init({ container })` without `apiKey` is enough to scan | done |
 | Step 1 — keep the full object, use NID/DOB/name | `card.fields` carries every readable field, `card.values` the raw read | done |
 | Step 2 — OTP from CBVMP | your backend, before the SDK is launched | out of scope (backend) |
@@ -305,6 +306,8 @@ text, disabled fills) are derived, so changing `brand.primaryColor` alone rebran
 | Step 4 — three callbacks | `onVerificationSuccess` / `onVerificationFailed` / `onError` | done |
 | Step 5 — selfie, liveness, face match inside the SDK | the liveness screen (`flows.liveness`), which streams to ekyc-pad; the decision is the server's | done |
 | Step 5 — failure carries a reason and a code | failure payload: `{ errorCode, message, reason, trx_id, nid }` | done |
+| Step 6 — `result.signature` carries the certificate | at the result root, with `signatureClaims` decoded beside it | done |
+| §3.2 — verify the certificate against the CA public key | your backend: the SDK decodes the claims so the binding checks are possible, but pins no key and makes no trust decision | out of scope (by design) |
 | Step 6 — certificate, verification and the CBVMP approval call | your backend and the CA | out of scope (not the SDK) |
 | Step 7 — SIM activation | your app | out of scope |
 
@@ -312,11 +315,18 @@ text, disabled fills) are derived, so changing `brand.primaryColor` alone rebran
 
 ```js
 onVerificationSuccess: (result) => {
-  result.nid;      // as verified
-  result.dob;      // dd/mm/yyyy
+  result.nid;              // as verified
+  result.dob;              // dd/mm/yyyy
   result.name;
-  result.trx_id;
-  result.data;     // the raw server responses, for whatever your backend needs next
+  result.trx_id;           // YOUR trx_id, the one passed to startVerification
+  result.transactionId;    // the face-match transaction (the certificate's fr_trn_id)
+
+  // Step 6 — the certificate, for your backend to verify and forward as ca_id
+  result.signature;        // the compact JWS exactly as issued
+  result.signatureClaims;  // its payload, decoded (see below) — NOT verified
+  result.signatureHeader;  // alg, kid and the x5c chain, for picking the verification key
+
+  result.data;             // the raw server responses, for whatever your backend needs next
 }
 
 onVerificationFailed: (error) => {
@@ -326,9 +336,33 @@ onVerificationFailed: (error) => {
 }
 ```
 
-The certificate in Step 6, its verification against the CA public key, and the CBVMP approval call
-all live on your side. The SDK does not mint, read or validate a certificate — §3.2 of the document
-puts that on the backend with the CA key pinned there, and a browser is the wrong place for it.
+`signatureClaims` carries the verification claims the document's Step 6 expects:
+
+| Claim | What | Note |
+|---|---|---|
+| `sub` | the NID | the document calls this `nid`; the certificate uses `sub` |
+| `dob` | date of birth | `dd/mm/yyyy` |
+| `name`, `fathers_name`, `mothers_name` | the verified person | Bangla names included |
+| `nid_result`, `name_result`, `dob_result` | `1` matched, `0` not | |
+| `fr_result` | face-match score | a string with a percent sign, e.g. `"88.93%"` |
+| `fr_trn_id`, `fr_time` | the face-match transaction and its time | |
+| `iss` | the issuing CA | `"BPSCA"` |
+| `iat`, `exp` | issued-at and expiry | **seconds** since the epoch, and short-lived |
+| `trx_id` | your transaction id | compare against `result.trx_id` |
+
+**Decoded is not verified.** `signatureClaims` is the certificate's contents, not proof of them.
+§3.1 puts the CA verification public key (Public Key #1) on your side and §3.2 puts the check on
+your backend, so the SDK reads the claims and stops there — a browser cannot hold a pinned key or
+make a trust decision. Your backend must still verify the signature against the CA public key and
+run the §3.2 binding checks before setting `ca_id`:
+
+```
+issuer is the expected CA · now is inside iat/exp · claims.sub === the NID from Step 1
+claims.dob === the DOB from Step 1 · claims.fr_trn_id === this session · fr_result >= threshold
+```
+
+Minting the certificate, verifying it against the CA public key, and the CBVMP approval call all
+live on your side. The SDK never mints or validates one.
 
 The device-side OCR is a convenience for Step 1 and a quality hint — the server remains the
 authority on the verification result.

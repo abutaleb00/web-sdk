@@ -245,7 +245,12 @@ td{color:var(--ink-2);}
       <span class="k">&quot;skip_btn_text&quot;:</span> <span class="s">&quot;Enter manually&quot;</span>,
       <span class="c">// false removes the way past the scanner, so the details can only come from a card that</span>
       <span class="c">// was read and checked — never from a number somebody typed.</span>
-      <span class="k">&quot;allow_manual_entry&quot;:</span> <span class="b">false</span>,
+      <span class="c">// Whether the customer may type the details instead of scanning. True by default, because</span>
+      <span class="c">// the integration flow's Step 1 makes typing a first-class path and asks the host to fall</span>
+      <span class="c">// back to it when a scan is cancelled or fails. Set false only when a hand-typed NID — a</span>
+      <span class="c">// number nobody checked against the card in the customer's hand — is unacceptable, and</span>
+      <span class="c">// accept that a failed scan then has no way forward.</span>
+      <span class="k">&quot;allow_manual_entry&quot;:</span> <span class="b">true</span>,
       <span class="k">&quot;front_label&quot;:</span> <span class="s">&quot;Front side&quot;</span>,            <span class="c">// slot headings</span>
       <span class="k">&quot;front_hint&quot;:</span> <span class="s">&quot;Photo, name and NID number&quot;</span>,
       <span class="k">&quot;back_label&quot;:</span> <span class="s">&quot;Back side&quot;</span>,

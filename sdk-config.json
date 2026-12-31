@@ -140,7 +140,7 @@
       "subtitle": "Capture or upload clear photographs of both sides of your NID card.",
       "btn_text": "Read Card",
       "skip_btn_text": "Enter manually",
-      "allow_manual_entry": false,
+      "allow_manual_entry": true,
       "modes": [
         "upload",
         "camera"

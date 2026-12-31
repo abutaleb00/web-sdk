@@ -123,7 +123,12 @@ EkycSdk.init({ container: "#ekyc", theme: { light: { brand: { primaryColor: "#7C
       "skip_btn_text": "Enter manually",
       // false removes the way past the scanner, so the details can only come from a card that
       // was read and checked — never from a number somebody typed.
-      "allow_manual_entry": false,
+      // Whether the customer may type the details instead of scanning. True by default, because
+      // the integration flow's Step 1 makes typing a first-class path and asks the host to fall
+      // back to it when a scan is cancelled or fails. Set false only when a hand-typed NID — a
+      // number nobody checked against the card in the customer's hand — is unacceptable, and
+      // accept that a failed scan then has no way forward.
+      "allow_manual_entry": true,
       "front_label": "Front side",            // slot headings
       "front_hint": "Photo, name and NID number",
       "back_label": "Back side",
