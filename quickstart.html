@@ -160,6 +160,22 @@
   }
 
   /**
+   * Opened from the filesystem? Say so before the first click, not after it fails.
+   *
+   * A file:// page cannot fetch its configuration, cannot reach a backend, and cannot open a
+   * camera. The error that produces is a bare "Failed to fetch", which reads like a credentials
+   * problem and sends people looking in entirely the wrong place.
+   */
+  if (location.protocol === 'file:') {
+    $('start').disabled = $('scan').disabled = true;
+    say(
+      'This page must be served, not opened from disk. Run "node serve.js" in this folder ' +
+        '(or double-click start.bat), then open http://localhost:8080/quickstart.html',
+      'bad'
+    );
+  }
+
+  /**
    * The SDK auth token.
    *
    * In this sample it comes from /api/token, which the bundled serve.js answers using the

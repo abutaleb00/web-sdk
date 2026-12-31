@@ -94,6 +94,15 @@
   h2{font-size:12.5px;letter-spacing:1.4px;text-transform:uppercase;color:var(--muted);
      margin:26px 0 12px;font-weight:700;}
   code{font-family:var(--mono);font-size:.875em;background:#eef2f7;padding:2px 5px;border-radius:4px;}
+
+  /* Shown only when the page was opened straight from the filesystem. */
+  .offline{display:none;margin-top:22px;max-width:60ch;border-left:3px solid #9a5b00;
+           background:#fff6e6;border-radius:0 11px 11px 0;padding:16px 20px;}
+  .offline.show{display:block;}
+  .offline strong{display:block;font-size:12px;letter-spacing:1.1px;text-transform:uppercase;
+                  color:#9a5b00;margin-bottom:6px;}
+  .offline p{font-size:14.5px;margin:0 0 12px;}
+  .offline pre{margin:0;font-size:12.5px;}
 </style>
 </head>
 <body>
@@ -113,6 +122,19 @@
   </p>
   <button class="cta" id="start">Start verification</button>
   <div class="cta-note" id="note">Takes about two minutes. You will need your NID card and a camera.</div>
+  <div class="offline" id="offline">
+    <strong>This page has to be served, not opened from disk</strong>
+    <p>
+      You have opened it as a <code>file://</code> address. Nothing here can work that way: a camera
+      needs a secure context, and the SDK cannot fetch its configuration or reach the backend from
+      the filesystem.
+    </p>
+    <p style="margin-bottom:0">
+      Start the bundled server from this folder, then use the address it prints:
+    </p>
+    <pre>node serve.js        <span style="color:#7c8798"># or double-click start.bat</span>
+<span style="color:#7c8798"># then open</span>  http://localhost:8080/demo.html</pre>
+  </div>
 </div>
 
 <div class="steps">
@@ -150,6 +172,19 @@
 <script>
   var $ = function (id) { return document.getElementById(id); };
   var sdk = null, reported = false;
+
+  /**
+   * Opened from the filesystem? Say so up front rather than letting it fail on the first click.
+   *
+   * This is the first thing someone does with an HTML file, and the failure it produces is a
+   * "Failed to fetch" that looks like a credentials or server problem — so the button used to
+   * send people to check their .env for something that was never the cause.
+   */
+  if (location.protocol === 'file:') {
+    $('offline').classList.add('show');
+    $('start').disabled = true;
+    $('note').textContent = 'Serve this folder first — see below.';
+  }
 
   /**
    * On localhost both services are reached through the local server: the gateway refuses a browser
