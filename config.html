@@ -122,8 +122,7 @@ td{color:var(--ink-2);}
         <a class="logo" href="/"><i>AM</i> AMTOB eKYC</a>
         <nav class="tabs"><a href="integration.html">Integration guide</a><a href="config.html" aria-current="page">Config reference</a></nav>
         <div class="hdr-end">
-          <a href="/demo.html">Sandbox</a>
-          <a href="/">Live demo</a>
+          <a href="/demo.html">Sandbox</a><a href="/">Live demo</a>
         </div>
       </div>
     </header>
@@ -181,12 +180,18 @@ td{color:var(--ink-2);}
     <span class="k">&quot;address_lookup&quot;:</span> <span class="s">&quot;api/v11/sdk-lookups/address&quot;</span>
   },
 
-  <span class="c">// Client credentials, used ONLY when the host passes no apiKey. In production your backend</span>
-  <span class="c">// should fetch the token (Step 3) and hand it to init({ apiKey }), so no secret ships in a page.</span>
+  <span class="c">// How the SDK fetches its own token, used ONLY when the host passes no apiKey.</span>
+  <span class="c">//</span>
+  <span class="c">// DO NOT put clientId or clientSecret in this file. The browser fetches sdk-config.json, so</span>
+  <span class="c">// every value in it is public — and the SDK ignores credentials arriving from the config API</span>
+  <span class="c">// for exactly that reason. The supported path is: your backend holds the credentials, exchanges</span>
+  <span class="c">// them for a short-lived token, and the page passes it as init({ apiKey }).</span>
+  <span class="c">//</span>
+  <span class="c">// The keys below describe the request SHAPE, which differs per backend and is not secret.</span>
+  <span class="c">// init({ clientId, clientSecret }) exists for local development, where it keeps them out of the</span>
+  <span class="c">// configuration file — it does not make them private, because page source is readable too.</span>
   <span class="k">&quot;auth&quot;:</span> {
-    <span class="k">&quot;clientId&quot;:</span> <span class="s">&quot;…&quot;</span>,
-    <span class="k">&quot;clientSecret&quot;:</span> <span class="s">&quot;…&quot;</span>,
-    <span class="k">&quot;msisdn&quot;:</span> <span class="s">&quot;8801925325050&quot;</span>,
+    <span class="k">&quot;msisdn&quot;:</span> <span class="s">&quot;&lt;subscriber msisdn, if your backend requires one&gt;&quot;</span>,
 
     <span class="c">// The request shape differs per backend. This is the partner-token endpoint of the</span>
     <span class="c">// integration document: GET, credentials as headers, token nested under data.</span>
@@ -437,16 +442,14 @@ td{color:var(--ink-2);}
 <li><strong>Unknown keys are preserved</strong>, so you can carry extra configuration for your own app in the same document; the SDK ignores what it does not recognise.</li>
 <li><strong>A missing key falls back</strong> to the bundled default — a partial config is always valid.</li>
 <li><code>file_upload</code>, <code>dynamic_form</code>, <code>personal_info</code> and <code>address_lookup</code> are carried for parity with the mobile SDK; the web SDK has no screens for those flows yet.</li>
-<li>Editing the live config without a rebuild: change <code>public/sdk-config.json</code> and reload. The sandbox page (<code>/demo.html</code>) edits the same document in the browser and can download the result.</li>
+<li>Editing the live config without a rebuild: change the <code>sdk-config.json</code> hosted beside the SDK and reload. The sandbox page (<code>sandbox.html</code>) edits the same document in the browser and can download the result.</li>
 </ul></main>
     </div>
 
     <footer class="foot">
       <div class="foot-in">
         <span>AMTOB — Association of Mobile Telecom Operators of Bangladesh. eKYC Web SDK documentation.</span>
-        <span style="margin-left:auto">
-          <a href="CONFIG_REFERENCE.md">Markdown source</a>
-        </span>
+        <span style="margin-left:auto"><a href="CONFIG_REFERENCE.md">Markdown source</a></span>
       </div>
     </footer>
 

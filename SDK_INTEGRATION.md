@@ -8,44 +8,64 @@ document (`init`, `scanNid`, `startVerification`).
 
 ## 1. Install
 
+The SDK is a single JavaScript file with no runtime dependencies and no build step on your side.
+It works in any stack — a static page, a server-rendered template, React, Angular, Vue — because
+it renders its own screens into a container element you provide.
+
 ### A. Script tag (any stack)
 
 ```html
 <div id="ekyc"></div>
 <script src="/ekyc-sdk.js"></script>
+<script>
+  const sdk = EkycSdk.init({ container: "#ekyc", apiKey: tokenFromYourBackend });
+</script>
 ```
 
-Build that file with `npm run build:sdk` → `dist/ekyc-sdk.js` (≈1.6 MB, React and all screens
-inside). It is also copied to `public/ekyc-sdk.js`, which is what the sandbox page loads.
+One global, `EkycSdk`. Its method names match the mobile SDK (`init`, `scanNid`,
+`startVerification`), so one integration document covers both platforms.
 
-**Try it first**
-
-| Where | Command | What you get |
-|---|---|---|
-| this repo | `npm start` → <http://localhost:3000/verify.html> | a branded sample page; one button starts the flow |
-| this repo | <http://localhost:3000/demo.html> | the sandbox: a live editor for colours, steps, endpoints and the raw JSON |
-| a folder you can send | `npm run build:demo` → `ekyc-sdk-delivery/` | double-click `start-demo.bat`, no install |
-| hosted | `npm run build:vercel` → `vercel-demo/` | `cd vercel-demo && vercel` — see its DEPLOY.md |
-| hosted from a repo | `npm run build:deploy` → `../web-sdk/` | writes into the deploy repo, then commit and push |
-
-### B. npm
+### B. Bundlers and frameworks
 
 ```js
-import EkycSdk from "ekyc-sdk";           // same object as the global
-import { EkycSDK } from "ekyc-sdk";       // React component, if the host already uses React
+import EkycSdk from "ekyc-sdk";           // the same object as the global
+import { EkycSDK } from "ekyc-sdk";       // a React component, if you already use React
 ```
+
+The npm package is CommonJS (`main` → `dist/index.js`), which webpack, Vite, Rollup, esbuild and
+Parcel all consume through their standard interop. React and React DOM are peer dependencies, so a
+host that already uses React shares its copy rather than loading a second one.
+
+`dist/ekyc-sdk.js` is the standalone UMD build used by the script tag above: React and every
+screen inside it, no peer dependencies, one global. It is the path the included sample uses and the
+one to prefer when the host application is not already a JavaScript build.
 
 ### Files to host next to the page
 
-| Path | What | Configurable in |
-|---|---|---|
-| `/sdk-config.json` | the whole UI/flow/theme config | `init({ configUrl })` |
-| `/nid-ocr/*` | NID OCR model + charset (2.7 MB) | `flows.ocr.model.modelBase` |
-| `/ort/*` | onnxruntime-web wasm (13 MB, serve gzipped) | `flows.ocr.model.wasmPaths` |
-| `/samples/*` | sample cards for the sandbox page (optional) | — |
+| Path | What | Size | Required |
+|---|---|---|---|
+| `/ekyc-sdk.js` | the SDK | ~440 KB | always |
+| `/sdk-config.json` | flow, copy, endpoints, theme | ~9 KB | always — override with `init({ configUrl })` |
+| `/nid-ocr/*` | card-reading model and charset | ~2.6 MB | card scanning only — `flows.ocr.model.modelBase` |
+| `/ort/*` | ONNX runtime (WebAssembly) | ~13 MB, serve gzipped | card scanning only — `flows.ocr.model.wasmPaths` |
 
-The liveness step hosts nothing. It downloads no model, because the check runs on ekyc-pad — see
-[Liveness](#liveness--flowsliveness) below.
+`/nid-ocr/` and `/ort/` are fetched lazily, on the first card read, and cached immutably
+afterwards. Nothing else in the SDK touches them: **the liveness check downloads no model at all**,
+because it runs on the server. If you collect the NID number and date of birth in your own
+interface and set `features.enableOcr: false`, omit both folders — that is roughly 15.6 MB of 16 MB,
+leaving only the SDK and its configuration.
+
+### Trying it before you integrate
+
+A complete working integration ships with this package as `quickstart.html`, together with a
+dependency-free local server. Node 18 or newer, nothing to install:
+
+```
+node serve.js        # then open http://localhost:8080/quickstart.html
+```
+
+`sandbox.html` in the same folder mounts the SDK beside a live editor for colours, endpoints and
+the raw configuration — the quickest way to see what a configuration change does.
 
 Server settings: `.wasm` must be served as `application/wasm`. CSP needs
 `script-src 'self' 'wasm-unsafe-eval'; connect-src 'self' <api host> <ekyc-pad host>`, and
@@ -70,7 +90,7 @@ const ekycSdk = EkycSdk.init({
   // Shortcuts — each one folds into the same config the JSON file provides, and wins over it:
   baseUrl: "https://ekyc.yourhost.com",
   apis: { nid_submit: "api/v2/nid" },          // only the paths you want to change
-  auth: { clientId: "…", clientSecret: "…" },  // used only when no apiKey is given
+  auth: { enabled: false },                    // demand a host token; see Authentication
   features: { enableSetPin: true },
   branding: { logo_url: "/logo.svg", app_name: "Your App" },
   theme: { mode: "dark" }
@@ -82,14 +102,17 @@ const ekycSdk = EkycSdk.init({
 Three ways, in increasing precedence — pick whichever fits your deployment:
 
 ```jsonc
-// 1. public/sdk-config.json — no rebuild, no code
+// 1. the sdk-config.json hosted beside the SDK — no rebuild, no code
 { "baseUrl": "https://staging.yourhost.com/identity11/",
   "apis": { "auth_token": "api/v9/bpl/partner-tokens/ekyc",
             "nid_submit": "api/v11/nid-face-verification",
             "transaction_result": "api/v11/transaction-result" },
-  "flows": { "liveness": { "pad_base_url": "https://liveness.staging.yourhost.com" } },
-  "auth": { "clientId": "…", "clientSecret": "…", "msisdn": "…" } }
+  "flows": { "liveness": { "pad_base_url": "https://liveness.staging.yourhost.com" } } }
 ```
+
+> **Never put `clientId` or `clientSecret` in this file.** The browser fetches it, so anything in
+> it is public. Credentials belong on your backend, which exchanges them for the short-lived token
+> you pass to `init({ apiKey })` — see [Authentication](#3-authentication).
 
 ```js
 // 2. a different config file per environment

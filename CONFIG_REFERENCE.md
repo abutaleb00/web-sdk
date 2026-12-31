@@ -59,12 +59,18 @@ EkycSdk.init({ container: "#ekyc", theme: { light: { brand: { primaryColor: "#7C
     "address_lookup": "api/v11/sdk-lookups/address"
   },
 
-  // Client credentials, used ONLY when the host passes no apiKey. In production your backend
-  // should fetch the token (Step 3) and hand it to init({ apiKey }), so no secret ships in a page.
+  // How the SDK fetches its own token, used ONLY when the host passes no apiKey.
+  //
+  // DO NOT put clientId or clientSecret in this file. The browser fetches sdk-config.json, so
+  // every value in it is public — and the SDK ignores credentials arriving from the config API
+  // for exactly that reason. The supported path is: your backend holds the credentials, exchanges
+  // them for a short-lived token, and the page passes it as init({ apiKey }).
+  //
+  // The keys below describe the request SHAPE, which differs per backend and is not secret.
+  // init({ clientId, clientSecret }) exists for local development, where it keeps them out of the
+  // configuration file — it does not make them private, because page source is readable too.
   "auth": {
-    "clientId": "…",
-    "clientSecret": "…",
-    "msisdn": "8801925325050",
+    "msisdn": "<subscriber msisdn, if your backend requires one>",
 
     // The request shape differs per backend. This is the partner-token endpoint of the
     // integration document: GET, credentials as headers, token nested under data.
@@ -344,5 +350,6 @@ EkycSdk.init({ container: "#ekyc", theme: { light: { brand: { primaryColor: "#7C
 - **A missing key falls back** to the bundled default — a partial config is always valid.
 - `file_upload`, `dynamic_form`, `personal_info` and `address_lookup` are carried for parity with
   the mobile SDK; the web SDK has no screens for those flows yet.
-- Editing the live config without a rebuild: change `public/sdk-config.json` and reload. The
-  sandbox page (`/demo.html`) edits the same document in the browser and can download the result.
+- Editing the live config without a rebuild: change the `sdk-config.json` hosted beside the SDK and
+  reload. The sandbox page (`sandbox.html`) edits the same document in the browser and can download
+  the result.

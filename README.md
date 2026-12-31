@@ -5,9 +5,9 @@ requirement, and only to serve the files.
 
 ## Run it
 
-**Windows** — double-click `start-demo.bat`. The browser opens at the demo.
+**Windows** — double-click `start.bat`. The browser opens at the demo.
 
-**macOS / Linux** — `./start-demo.sh`
+**macOS / Linux** — `./start.sh`
 
 **Any platform, manually**
 

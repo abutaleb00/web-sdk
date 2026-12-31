@@ -122,8 +122,7 @@ td{color:var(--ink-2);}
         <a class="logo" href="/"><i>AM</i> AMTOB eKYC</a>
         <nav class="tabs"><a href="integration.html" aria-current="page">Integration guide</a><a href="config.html">Config reference</a></nav>
         <div class="hdr-end">
-          <a href="/demo.html">Sandbox</a>
-          <a href="/">Live demo</a>
+          <a href="/demo.html">Sandbox</a><a href="/">Live demo</a>
         </div>
       </div>
     </header>
@@ -131,24 +130,32 @@ td{color:var(--ink-2);}
     <div class="shell">
       <nav class="toc" aria-label="On this page">
         <div class="toc-h">On this page</div>
-        <div class="toc-list"><a class="" href="#1-install">1. Install</a><a class="lvl3" href="#a-script-tag-any-stack">A. Script tag (any stack)</a><a class="lvl3" href="#b-npm">B. npm</a><a class="lvl3" href="#files-to-host-next-to-the-page">Files to host next to the page</a><a class="" href="#2-the-three-calls">2. The three calls</a><a class="lvl3" href="#pointing-the-sdk-at-a-different-backend">Pointing the SDK at a different backend</a><a class="lvl3" href="#scannid-step-1-optional-no-token-required">scanNid() — Step 1, optional, no token required</a><a class="lvl3" href="#startverification-step-4">startVerification() — Step 4</a><a class="lvl3" href="#housekeeping">Housekeeping</a><a class="" href="#3-everything-is-config">3. Everything is config</a><a class="lvl3" href="#features-which-screens-run">Features — which screens run</a><a class="lvl3" href="#fields-flows-nidinfo">Fields — flows.nid_info</a><a class="lvl3" href="#liveness-flows-liveness">Liveness — flows.liveness</a><a class="lvl3" href="#api-versions">API versions</a><a class="lvl3" href="#colours-theme">Colours — theme</a><a class="" href="#4-conformance-with-the-integration-flow-document">4. Conformance with the integration-flow document</a><a class="lvl3" href="#what-the-sdk-hands-back">What the SDK hands back</a></div>
+        <div class="toc-list"><a class="" href="#1-install">1. Install</a><a class="lvl3" href="#a-script-tag-any-stack">A. Script tag (any stack)</a><a class="lvl3" href="#b-bundlers-and-frameworks">B. Bundlers and frameworks</a><a class="lvl3" href="#files-to-host-next-to-the-page">Files to host next to the page</a><a class="lvl3" href="#trying-it-before-you-integrate">Trying it before you integrate</a><a class="" href="#2-the-three-calls">2. The three calls</a><a class="lvl3" href="#pointing-the-sdk-at-a-different-backend">Pointing the SDK at a different backend</a><a class="lvl3" href="#scannid-step-1-optional-no-token-required">scanNid() — Step 1, optional, no token required</a><a class="lvl3" href="#startverification-step-4">startVerification() — Step 4</a><a class="lvl3" href="#housekeeping">Housekeeping</a><a class="" href="#3-everything-is-config">3. Everything is config</a><a class="lvl3" href="#features-which-screens-run">Features — which screens run</a><a class="lvl3" href="#fields-flows-nidinfo">Fields — flows.nid_info</a><a class="lvl3" href="#liveness-flows-liveness">Liveness — flows.liveness</a><a class="lvl3" href="#api-versions">API versions</a><a class="lvl3" href="#colours-theme">Colours — theme</a><a class="" href="#4-conformance-with-the-integration-flow-document">4. Conformance with the integration-flow document</a><a class="lvl3" href="#what-the-sdk-hands-back">What the SDK hands back</a></div>
       </nav>
       <main class="doc"><h1 id="ekyc-web-sdk-integration-guide">eKYC Web SDK — integration guide<a class="anchor" href="#ekyc-web-sdk-integration-guide" aria-label="Link to this section">#</a></h1>
 <p>Plain JavaScript. The host page needs no React, no build step and no framework: one <code>&lt;script&gt;</code> tag publishes one global, <code>EkycSdk</code>, whose method names match the mobile SDK in the integration-flow document (<code>init</code>, <code>scanNid</code>, <code>startVerification</code>).</p>
 <hr />
 <h2 id="1-install">1. Install<a class="anchor" href="#1-install" aria-label="Link to this section">#</a></h2>
+<p>The SDK is a single JavaScript file with no runtime dependencies and no build step on your side. It works in any stack — a static page, a server-rendered template, React, Angular, Vue — because it renders its own screens into a container element you provide.</p>
 <h3 id="a-script-tag-any-stack">A. Script tag (any stack)<a class="anchor" href="#a-script-tag-any-stack" aria-label="Link to this section">#</a></h3>
 <figure class="code" data-lang="html"><button class="copy" type="button" aria-label="Copy this code">Copy</button><pre><code>&lt;div id=&quot;ekyc&quot;&gt;&lt;/div&gt;
-&lt;script src=&quot;/ekyc-sdk.js&quot;&gt;&lt;/script&gt;</code></pre></figure>
-<p>Build that file with <code>npm run build:sdk</code> → <code>dist/ekyc-sdk.js</code> (≈1.6 MB, React and all screens inside). It is also copied to <code>public/ekyc-sdk.js</code>, which is what the sandbox page loads.</p>
-<p><strong>Try it first</strong></p>
-<div class="table-wrap"><table><thead><tr><th>Where</th><th>Command</th><th>What you get</th></tr></thead><tbody><tr><td>this repo</td><td><code>npm start</code> → &lt;http://localhost:3000/verify.html&gt;</td><td>a branded sample page; one button starts the flow</td></tr><tr><td>this repo</td><td>&lt;http://localhost:3000/demo.html&gt;</td><td>the sandbox: a live editor for colours, steps, endpoints and the raw JSON</td></tr><tr><td>a folder you can send</td><td><code>npm run build:demo</code> → <code>ekyc-sdk-delivery/</code></td><td>double-click <code>start-demo.bat</code>, no install</td></tr><tr><td>hosted</td><td><code>npm run build:vercel</code> → <code>vercel-demo/</code></td><td><code>cd vercel-demo &amp;&amp; vercel</code> — see its DEPLOY.md</td></tr><tr><td>hosted from a repo</td><td><code>npm run build:deploy</code> → <code>../web-sdk/</code></td><td>writes into the deploy repo, then commit and push</td></tr></tbody></table></div>
-<h3 id="b-npm">B. npm<a class="anchor" href="#b-npm" aria-label="Link to this section">#</a></h3>
-<figure class="code" data-lang="js"><button class="copy" type="button" aria-label="Copy this code">Copy</button><pre><code><span class="kw">import</span> EkycSdk <span class="kw">from</span> <span class="s">&quot;ekyc-sdk&quot;</span>;           <span class="c">// same object as the global</span>
-<span class="kw">import</span> { EkycSDK } <span class="kw">from</span> <span class="s">&quot;ekyc-sdk&quot;</span>;       <span class="c">// React component, if the host already uses React</span></code></pre></figure>
+&lt;script src=&quot;/ekyc-sdk.js&quot;&gt;&lt;/script&gt;
+&lt;script&gt;
+  const sdk = EkycSdk.init({ container: &quot;#ekyc&quot;, apiKey: tokenFromYourBackend });
+&lt;/script&gt;</code></pre></figure>
+<p>One global, <code>EkycSdk</code>. Its method names match the mobile SDK (<code>init</code>, <code>scanNid</code>, <code>startVerification</code>), so one integration document covers both platforms.</p>
+<h3 id="b-bundlers-and-frameworks">B. Bundlers and frameworks<a class="anchor" href="#b-bundlers-and-frameworks" aria-label="Link to this section">#</a></h3>
+<figure class="code" data-lang="js"><button class="copy" type="button" aria-label="Copy this code">Copy</button><pre><code><span class="kw">import</span> EkycSdk <span class="kw">from</span> <span class="s">&quot;ekyc-sdk&quot;</span>;           <span class="c">// the same object as the global</span>
+<span class="kw">import</span> { EkycSDK } <span class="kw">from</span> <span class="s">&quot;ekyc-sdk&quot;</span>;       <span class="c">// a React component, if you already use React</span></code></pre></figure>
+<p>The npm package is CommonJS (<code>main</code> → <code>dist/index.js</code>), which webpack, Vite, Rollup, esbuild and Parcel all consume through their standard interop. React and React DOM are peer dependencies, so a host that already uses React shares its copy rather than loading a second one.</p>
+<p><code>dist/ekyc-sdk.js</code> is the standalone UMD build used by the script tag above: React and every screen inside it, no peer dependencies, one global. It is the path the included sample uses and the one to prefer when the host application is not already a JavaScript build.</p>
 <h3 id="files-to-host-next-to-the-page">Files to host next to the page<a class="anchor" href="#files-to-host-next-to-the-page" aria-label="Link to this section">#</a></h3>
-<div class="table-wrap"><table><thead><tr><th>Path</th><th>What</th><th>Configurable in</th></tr></thead><tbody><tr><td><code>/sdk-config.json</code></td><td>the whole UI/flow/theme config</td><td><code>init({ configUrl })</code></td></tr><tr><td><code>/nid-ocr/*</code></td><td>NID OCR model + charset (2.7 MB)</td><td><code>flows.ocr.model.modelBase</code></td></tr><tr><td><code>/ort/*</code></td><td>onnxruntime-web wasm (13 MB, serve gzipped)</td><td><code>flows.ocr.model.wasmPaths</code></td></tr><tr><td><code>/samples/*</code></td><td>sample cards for the sandbox page (optional)</td><td>—</td></tr></tbody></table></div>
-<p>The liveness step hosts nothing. It downloads no model, because the check runs on ekyc-pad — see <a href="#liveness--flowsliveness">Liveness</a> below.</p>
+<div class="table-wrap"><table><thead><tr><th>Path</th><th>What</th><th>Size</th><th>Required</th></tr></thead><tbody><tr><td><code>/ekyc-sdk.js</code></td><td>the SDK</td><td>~440 KB</td><td>always</td></tr><tr><td><code>/sdk-config.json</code></td><td>flow, copy, endpoints, theme</td><td>~9 KB</td><td>always — override with <code>init({ configUrl })</code></td></tr><tr><td><code>/nid-ocr/*</code></td><td>card-reading model and charset</td><td>~2.6 MB</td><td>card scanning only — <code>flows.ocr.model.modelBase</code></td></tr><tr><td><code>/ort/*</code></td><td>ONNX runtime (WebAssembly)</td><td>~13 MB, serve gzipped</td><td>card scanning only — <code>flows.ocr.model.wasmPaths</code></td></tr></tbody></table></div>
+<p><code>/nid-ocr/</code> and <code>/ort/</code> are fetched lazily, on the first card read, and cached immutably afterwards. Nothing else in the SDK touches them: <strong>the liveness check downloads no model at all</strong>, because it runs on the server. If you collect the NID number and date of birth in your own interface and set <code>features.enableOcr: false</code>, omit both folders — that is roughly 15.6 MB of 16 MB, leaving only the SDK and its configuration.</p>
+<h3 id="trying-it-before-you-integrate">Trying it before you integrate<a class="anchor" href="#trying-it-before-you-integrate" aria-label="Link to this section">#</a></h3>
+<p>A complete working integration ships with this package as <code>quickstart.html</code>, together with a dependency-free local server. Node 18 or newer, nothing to install:</p>
+<figure class="code"><button class="copy" type="button" aria-label="Copy this code">Copy</button><pre><code>node serve.js        # then open http://localhost:8080/quickstart.html</code></pre></figure>
+<p><code>sandbox.html</code> in the same folder mounts the SDK beside a live editor for colours, endpoints and the raw configuration — the quickest way to see what a configuration change does.</p>
 <p>Server settings: <code>.wasm</code> must be served as <code>application/wasm</code>. CSP needs <code>script-src 'self' 'wasm-unsafe-eval'; connect-src 'self' &lt;api host&gt; &lt;ekyc-pad host&gt;</code>, and <code>media-src blob:</code> for the camera preview. No COOP/COEP headers are needed — the runtime is single-threaded on purpose.</p>
 <p><strong>Your page's address must be registered with ekyc-pad</strong>, including the port. Only registered addresses can open a liveness session, and the page must be served over HTTPS (<code>http://localhost</code> also works for development).</p>
 <hr />
@@ -162,20 +169,20 @@ td{color:var(--ink-2);}
   <span class="c">// Shortcuts — each one folds into the same config the JSON file provides, and wins over it:</span>
   baseUrl: <span class="s">&quot;https://ekyc.yourhost.com&quot;</span>,
   apis: { nid_submit: <span class="s">&quot;api/v2/nid&quot;</span> },          <span class="c">// only the paths you want to change</span>
-  auth: { clientId: <span class="s">&quot;…&quot;</span>, clientSecret: <span class="s">&quot;…&quot;</span> },  <span class="c">// used only when no apiKey is given</span>
+  auth: { enabled: <span class="b">false</span> },                    <span class="c">// demand a host token; see Authentication</span>
   features: { enableSetPin: <span class="b">true</span> },
   branding: { logo_url: <span class="s">&quot;/logo.svg&quot;</span>, app_name: <span class="s">&quot;Your App&quot;</span> },
   theme: { mode: <span class="s">&quot;dark&quot;</span> }
 });</code></pre></figure>
 <h3 id="pointing-the-sdk-at-a-different-backend">Pointing the SDK at a different backend<a class="anchor" href="#pointing-the-sdk-at-a-different-backend" aria-label="Link to this section">#</a></h3>
 <p>Three ways, in increasing precedence — pick whichever fits your deployment:</p>
-<figure class="code" data-lang="jsonc"><button class="copy" type="button" aria-label="Copy this code">Copy</button><pre><code><span class="c">// 1. public/sdk-config.json — no rebuild, no code</span>
+<figure class="code" data-lang="jsonc"><button class="copy" type="button" aria-label="Copy this code">Copy</button><pre><code><span class="c">// 1. the sdk-config.json hosted beside the SDK — no rebuild, no code</span>
 { <span class="k">&quot;baseUrl&quot;:</span> <span class="s">&quot;https://staging.yourhost.com/identity11/&quot;</span>,
   <span class="k">&quot;apis&quot;:</span> { <span class="k">&quot;auth_token&quot;:</span> <span class="s">&quot;api/v9/bpl/partner-tokens/ekyc&quot;</span>,
             <span class="k">&quot;nid_submit&quot;:</span> <span class="s">&quot;api/v11/nid-face-verification&quot;</span>,
             <span class="k">&quot;transaction_result&quot;:</span> <span class="s">&quot;api/v11/transaction-result&quot;</span> },
-  <span class="k">&quot;flows&quot;:</span> { <span class="k">&quot;liveness&quot;:</span> { <span class="k">&quot;pad_base_url&quot;:</span> <span class="s">&quot;https://liveness.staging.yourhost.com&quot;</span> } },
-  <span class="k">&quot;auth&quot;:</span> { <span class="k">&quot;clientId&quot;:</span> <span class="s">&quot;…&quot;</span>, <span class="k">&quot;clientSecret&quot;:</span> <span class="s">&quot;…&quot;</span>, <span class="k">&quot;msisdn&quot;:</span> <span class="s">&quot;…&quot;</span> } }</code></pre></figure>
+  <span class="k">&quot;flows&quot;:</span> { <span class="k">&quot;liveness&quot;:</span> { <span class="k">&quot;pad_base_url&quot;:</span> <span class="s">&quot;https://liveness.staging.yourhost.com&quot;</span> } } }</code></pre></figure>
+<p>&gt; <strong>Never put `clientId` or `clientSecret` in this file.</strong> The browser fetches it, so anything in &gt; it is public. Credentials belong on your backend, which exchanges them for the short-lived token &gt; you pass to <code>init({ apiKey })</code> — see <a href="#3-authentication">Authentication</a>.</p>
 <figure class="code" data-lang="js"><button class="copy" type="button" aria-label="Copy this code">Copy</button><pre><code><span class="c">// 2. a different config file per environment</span>
 EkycSdk.init({ container: <span class="s">&quot;#ekyc&quot;</span>, configUrl: <span class="s">&quot;/config/staging.json&quot;</span> });
 
@@ -302,9 +309,7 @@ claims.dob === the DOB from Step 1 · claims.fr_trn_id === this session · fr_re
     <footer class="foot">
       <div class="foot-in">
         <span>AMTOB — Association of Mobile Telecom Operators of Bangladesh. eKYC Web SDK documentation.</span>
-        <span style="margin-left:auto">
-          <a href="SDK_INTEGRATION.md">Markdown source</a>
-        </span>
+        <span style="margin-left:auto"><a href="SDK_INTEGRATION.md">Markdown source</a></span>
       </div>
     </footer>
 
