@@ -13,7 +13,7 @@
  *   EKYC_TOKEN_PATH     token endpoint path      (optional)
  */
 const UPSTREAM = process.env.EKYC_API_TARGET || 'https://testidentity.digitalsignature.com.bd:7000';
-const TOKEN_PATH = process.env.EKYC_TOKEN_PATH || '/identityverify/api/v9/bpl/partner-tokens/ekyc';
+const TOKEN_PATH = process.env.EKYC_TOKEN_PATH || '/identity11/api/v9/bpl/partner-tokens/ekyc';
 
 export default async function handler(request, response) {
   response.setHeader('Cache-Control', 'no-store');

@@ -44,35 +44,43 @@ A `503 No credentials configured` means the variables are missing or the deploym
 
 ## 3. What is already configured
 
-`vercel.json` does three things:
+`vercel.json` does four things:
 
-- **`/identityverify/*` → `/api/proxy`** — the serverless function forwards API calls to
+- **`/identity11/*` → `/api/proxy`** — the serverless function forwards API calls to
   the backend. It exists because the backend answers a browser preflight with 403 and no
   `Access-Control-Allow-Origin`, so a page cannot call it directly. The function runs server-side,
   where CORS does not apply, and the browser only talks to its own origin.
+- **`/ekyc-pad/*` → `/api/proxy?pad=1`** — the same function, pointed at the liveness server.
+  ekyc-pad only answers origins registered with it, which a fresh deployment URL is not, so its
+  two signalling calls are forwarded too. The liveness video does **not** go through here: it is a
+  peer-to-peer WebRTC connection straight to ekyc-pad.
 - **`application/wasm`** on the runtime file, which the SDK needs to start the model.
-- **immutable caching** for the model, runtime and weights, and **no-store** for `sdk-config.json`
+- **immutable caching** for the model and runtime, and **no-store** for `sdk-config.json`
   so a configuration edit shows up on the next reload.
 
-`sdk-config.json` here has `"baseUrl": "/identityverify/"` — a relative URL, so the SDK calls this
-deployment, which forwards. Point it back at an absolute URL if your backend allows your origin.
+`sdk-config.json` here has `"baseUrl": "/identity11/"` and
+`"flows.liveness.pad_base_url": "/ekyc-pad"` — relative URLs, so the SDK calls this deployment,
+which forwards. Point them back at absolute URLs once your origin is allowed by both services.
 
 ## 4. Pointing at another environment
 
 In the Vercel project: **Settings → Environment Variables** → `EKYC_API_TARGET` =
 `https://your-backend.example.com`, then redeploy. Both functions read it; nothing else changes.
-`EKYC_TOKEN_PATH` moves the token endpoint if that backend puts it elsewhere.
+`EKYC_TOKEN_PATH` moves the token endpoint if that backend puts it elsewhere, and
+`EKYC_PAD_TARGET` points the liveness proxy at another ekyc-pad.
 
 ## 5. After deploying
 
 - `https://<your-deployment>/` — the branded sample page: one button starts the flow
-- `https://<your-deployment>/demo.html` — the sandbox: live editor for colours, steps and the JSON
+- `https://<your-deployment>/demo.html` — the sandbox: live editor for colours, endpoints and the JSON
 
 The camera needs HTTPS, which Vercel gives you, so liveness works on the deployment even though it
-would not over plain HTTP.
+would not over plain HTTP. Liveness also needs a transaction: it is the NID verification step that
+issues one, so the step cannot be reached on its own.
 
 ## 6. Size
 
-About 18 MB, nearly all of it the runtime (`ort/`, 12.4 MB) and the OCR model (`nid-ocr/`, 2.5 MB).
+About 15 MB, nearly all of it the runtime (`ort/`, 12.4 MB) and the OCR model (`nid-ocr/`, 2.5 MB).
 Both are cached immutably after the first visit. Well inside Vercel's limits, but if you want it
-smaller, serve those two folders from your own CDN and point `flows.ocr.model.*` at them.
+smaller, serve those two folders from your own CDN and point `flows.ocr.model.*` at them. The
+liveness step adds nothing to this: it downloads no model at all.

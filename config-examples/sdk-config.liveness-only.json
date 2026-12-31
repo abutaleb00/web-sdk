@@ -1,5 +1,5 @@
 {
-  "baseUrl": "https://testidentity.digitalsignature.com.bd:7000/identityverify/",
+  "baseUrl": "https://testidentity.digitalsignature.com.bd:7000/identity11/",
   "features": {
     "enableWelcome": false,
     "enableOcr": false,
@@ -10,14 +10,10 @@
   },
   "flows": {
     "liveness": {
-      "screen_title": "Take a selfie",
-      "steps": [
-        { "action": "BLINK", "count": 1, "threshold": 0.18 },
-        { "action": "SMILE", "count": 1, "threshold": 0.75, "holdDurationMs": 500 }
-      ],
-      "randomize_steps": true,
-      "step_timeout_seconds": 20,
-      "anti_spoof": { "enable": true, "threshold": 0.52, "model": "/models/best_model.onnx" }
+      "screen_title": "Liveness check",
+      "btn_text": "Start",
+      "pad_base_url": "https://livenessuat.ecipher.co:8443",
+      "session_timeout_seconds": 250
     }
   }
 }

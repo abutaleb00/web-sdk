@@ -150,16 +150,6 @@
         border: 1px solid var(--sb-line); border-radius: 9px; background: #0d1526;
       }
 
-      /* liveness rows */
-      .sb-step { display: flex; align-items: center; gap: 10px; padding: 8px 11px;
-        border: 1px solid var(--sb-line); border-radius: 10px; background: #0d1526; }
-      .sb-step input[type="checkbox"] { accent-color: var(--sb-accent); width: 15px; height: 15px; flex: none; }
-      .sb-step .sb-step-name { flex: 1 1 auto; font-size: 12.5px; color: var(--sb-ink); }
-      .sb-step .sb-step-thr {
-        width: 84px; flex: none; padding: 5px 8px; border-radius: 8px;
-        border: 1px solid var(--sb-line); background: var(--sb-panel); color: var(--sb-ink); font-size: 12px;
-      }
-
       /* ── stage ──────────────────────────────────────────────────────────────────────────── */
       .sb-stage-wrap { border-radius: var(--sb-radius); border: 1px solid var(--sb-line); overflow: hidden; background: var(--sb-panel); }
       .sb-stage-bar {
@@ -239,7 +229,7 @@
             <summary>Backend &amp; token <span class="sb-sub">baseUrl, credentials, endpoints</span></summary>
             <div class="sb-body">
               <label class="sb-field"><span class="sb-label">Base URL</span>
-                <input class="sb-input" type="text" id="baseUrl" placeholder="https://host/identityverify/" /></label>
+                <input class="sb-input" type="text" id="baseUrl" placeholder="https://host/identity11/" /></label>
 
               <label class="sb-check">
                 <input type="checkbox" id="useProxy" />
@@ -308,11 +298,21 @@
           <details class="sb-panel">
             <summary>Liveness <span class="sb-sub">flows.liveness</span></summary>
             <div class="sb-body">
-              <div class="sb-field" style="gap: 7px" id="livenessSteps"></div>
-              <label class="sb-check"><input type="checkbox" id="randomizeSteps" />
-                <span>Shuffle the order each run</span></label>
-              <label class="sb-field"><span class="sb-label">Step timeout (seconds)</span>
-                <input class="sb-input" type="number" id="stepTimeout" min="5" max="120" /></label>
+              <div class="sb-note">
+                The challenges are chosen by ekyc-pad, not by this configuration — there is no step
+                list to edit. What the customer is asked to do arrives over the data channel.
+              </div>
+              <label class="sb-field"><span class="sb-label">ekyc-pad base URL</span>
+                <input class="sb-input" type="text" id="padBaseUrl"
+                  placeholder="https://livenessuat.ecipher.co:8443" /></label>
+              <div class="sb-hint">
+                ekyc-pad only answers browsers whose address is registered with it. From localhost
+                use <code>/ekyc-pad</code>, which the dev server forwards.
+              </div>
+              <label class="sb-field"><span class="sb-label">Session timeout (seconds)</span>
+                <input class="sb-input" type="number" id="sessionTimeout" min="30" max="600" /></label>
+              <label class="sb-check"><input type="checkbox" id="relayOnly" />
+                <span>Relay only (force TURN)</span></label>
             </div>
           </details>
 
@@ -361,7 +361,8 @@
 /sdk-config.json          this configuration
 /nid-ocr/*                NID OCR model + charset
 /ort/*                    onnxruntime-web wasm
-/models/*                 anti-spoof + face detector</pre>
+
+The liveness step hosts nothing: the check runs on ekyc-pad.</pre>
               </details>
             </div>
           </details>
@@ -443,13 +444,6 @@
         sunset: { primary: '#C2410C', button: '#B91C1C', page: '#FFF7ED', panel: '#FFEDD5', divider: '#FED7AA' }
       };
 
-      var LIVENESS_ACTIONS = [
-        ['TURN_HEAD_LEFT', 24],
-        ['TURN_HEAD_RIGHT', 24],
-        ['BLINK', 0.18],
-        ['SMILE', 0.75]
-      ];
-
       function renderControls() {
         $('baseUrl').value = config.baseUrl || '';
 
@@ -506,60 +500,18 @@
           $('swatches').appendChild(wrap);
         });
 
-        var steps = get(config, 'flows.liveness.steps', []) || [];
-        $('livenessSteps').innerHTML = '';
-        LIVENESS_ACTIONS.forEach(function (entry) {
-          var action = entry[0];
-          var current = steps.filter(function (step) { return step.action === action; })[0];
-
-          var row = document.createElement('div');
-          row.className = 'sb-step';
-
-          var box = document.createElement('input');
-          box.type = 'checkbox';
-          box.checked = Boolean(current);
-
-          var name = document.createElement('span');
-          name.className = 'sb-step-name';
-          name.textContent = action.replace(/_/g, ' ').toLowerCase().replace(/\b\w/g, function (c) { return c.toUpperCase(); });
-          name.dataset.action = action;
-
-          var threshold = document.createElement('input');
-          threshold.className = 'sb-step-thr';
-          threshold.type = 'number';
-          threshold.step = '0.01';
-          threshold.title = 'threshold';
-          threshold.value = current ? current.threshold : entry[1];
-
-          function writeSteps() {
-            var next = [];
-            Array.prototype.forEach.call($('livenessSteps').children, function (child) {
-              if (!child.querySelector('input[type=checkbox]').checked) return;
-              next.push({
-                action: child.querySelector('.sb-step-name').dataset.action,
-                count: 1,
-                threshold: Number(child.querySelector('input[type=number]').value)
-              });
-            });
-            set(config, 'flows.liveness.steps', next);
-            syncJson();
-          }
-          box.onchange = writeSteps;
-          threshold.oninput = writeSteps;
-
-          row.appendChild(box);
-          row.appendChild(name);
-          row.appendChild(threshold);
-          $('livenessSteps').appendChild(row);
-        });
-
-        $('randomizeSteps').checked = get(config, 'flows.liveness.randomize_steps', true) !== false;
-        $('randomizeSteps').onchange = function () {
-          set(config, 'flows.liveness.randomize_steps', $('randomizeSteps').checked); syncJson();
+        $('padBaseUrl').value = get(config, 'flows.liveness.pad_base_url', '');
+        $('padBaseUrl').oninput = function () {
+          set(config, 'flows.liveness.pad_base_url', $('padBaseUrl').value.trim()); syncJson();
         };
-        $('stepTimeout').value = get(config, 'flows.liveness.step_timeout_seconds', 18);
-        $('stepTimeout').oninput = function () {
-          set(config, 'flows.liveness.step_timeout_seconds', Number($('stepTimeout').value) || 18); syncJson();
+        $('sessionTimeout').value = get(config, 'flows.liveness.session_timeout_seconds', 250);
+        $('sessionTimeout').oninput = function () {
+          set(config, 'flows.liveness.session_timeout_seconds', Number($('sessionTimeout').value) || 250);
+          syncJson();
+        };
+        $('relayOnly').checked = get(config, 'flows.liveness.relay_only', false) === true;
+        $('relayOnly').onchange = function () {
+          set(config, 'flows.liveness.relay_only', $('relayOnly').checked); syncJson();
         };
 
         $('baseUrl').oninput = function () { config.baseUrl = $('baseUrl').value; syncJson(); };
@@ -776,13 +728,19 @@
       $('useProxy').onchange = function () {
         if ($('useProxy').checked) {
           window.__directBaseUrl = config.baseUrl;
-          var path = '/identityverify/';
+          window.__directPadUrl = get(config, 'flows.liveness.pad_base_url', '');
+          var path = '/identity11/';
           try { path = new URL(config.baseUrl).pathname; } catch (e) {}
           config.baseUrl = location.origin + path;
+          // ekyc-pad refuses an unregistered origin, so its two signalling calls go through the
+          // same proxy. Only /config and /offer: the video itself never passes through here.
+          set(config, 'flows.liveness.pad_base_url', location.origin + '/ekyc-pad');
         } else {
           config.baseUrl = window.__directBaseUrl || config.baseUrl;
+          if (window.__directPadUrl) set(config, 'flows.liveness.pad_base_url', window.__directPadUrl);
         }
         $('baseUrl').value = config.baseUrl;
+        $('padBaseUrl').value = get(config, 'flows.liveness.pad_base_url', '');
         syncJson();
       };
 

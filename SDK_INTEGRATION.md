@@ -42,13 +42,19 @@ import { EkycSDK } from "ekyc-sdk";       // React component, if the host alread
 | `/sdk-config.json` | the whole UI/flow/theme config | `init({ configUrl })` |
 | `/nid-ocr/*` | NID OCR model + charset (2.7 MB) | `flows.ocr.model.modelBase` |
 | `/ort/*` | onnxruntime-web wasm (13 MB, serve gzipped) | `flows.ocr.model.wasmPaths` |
-| `/models/best_model.onnx` | anti-spoof model | `flows.liveness.anti_spoof.model` |
-| `/models/face-mesh-model/*` | face detector weights | `flows.liveness.models.detector_url` |
 | `/samples/*` | sample cards for the sandbox page (optional) | — |
 
+The liveness step hosts nothing. It downloads no model, because the check runs on ekyc-pad — see
+[Liveness](#liveness--flowsliveness) below.
+
 Server settings: `.wasm` must be served as `application/wasm`. CSP needs
-`script-src 'self' 'wasm-unsafe-eval'; connect-src 'self' <api host>`. No COOP/COEP headers are
-needed — the runtime is single-threaded on purpose.
+`script-src 'self' 'wasm-unsafe-eval'; connect-src 'self' <api host> <ekyc-pad host>`, and
+`media-src blob:` for the camera preview. No COOP/COEP headers are needed — the runtime is
+single-threaded on purpose.
+
+**Your page's address must be registered with ekyc-pad**, including the port. Only registered
+addresses can open a liveness session, and the page must be served over HTTPS (`http://localhost`
+also works for development).
 
 ---
 
@@ -77,8 +83,11 @@ Three ways, in increasing precedence — pick whichever fits your deployment:
 
 ```jsonc
 // 1. public/sdk-config.json — no rebuild, no code
-{ "baseUrl": "https://staging.yourhost.com",
-  "apis": { "auth_token": "identityverify/auth/token", "nid_submit": "api/v1/sdk/request-with-ocr-data" },
+{ "baseUrl": "https://staging.yourhost.com/identity11/",
+  "apis": { "auth_token": "api/v9/bpl/partner-tokens/ekyc",
+            "nid_submit": "api/v11/nid-face-verification",
+            "transaction_result": "api/v11/transaction-result" },
+  "flows": { "liveness": { "pad_base_url": "https://liveness.staging.yourhost.com" } },
   "auth": { "clientId": "…", "clientSecret": "…", "msisdn": "…" } }
 ```
 
@@ -166,7 +175,8 @@ Config is resolved once, at start-up, from four layers — later ones win:
 4. whatever you passed to `init({ config })`
 
 Key names match the mobile config API (`apis`, `features`, `flows.nid_info`, `flows.set_pin`,
-`theme.light` / `theme.dark`, liveness `steps`), so a mobile config response merges in directly.
+`theme.light` / `theme.dark`), so a mobile config response merges in directly — except for the
+liveness block, whose challenges are now the server's to choose.
 
 ### Features — which screens run
 
@@ -221,9 +231,56 @@ themselves stay editable unless `editable` says otherwise.
 
 ### Liveness — `flows.liveness`
 
-`steps` uses the mobile action names (`TURN_HEAD_LEFT`, `BLINK`, `TURN_HEAD_RIGHT`, `SMILE`),
-`randomize_steps` shuffles all but the last, and `anti_spoof.threshold`, `step_timeout_seconds`,
-`face_detection_threshold` and the model URLs are all configurable.
+The liveness check runs on **ekyc-pad**, not in the browser. The SDK opens the camera, sends one
+video track over WebRTC, and shows what comes back on the data channel. Every decision — whether
+the face is live, and whether it matches the NID photograph — is made on the server.
+
+That has one consequence worth stating plainly: **there is no step list to configure.** ekyc-pad
+chooses the challenges and their order, and sends the wording to display. An older config's
+`steps`, `randomize_steps`, `turn`, `smile`, `anti_spoof` and `models` keys are ignored.
+
+| Key | Default | What |
+|---|---|---|
+| `pad_base_url` | `https://livenessuat.ecipher.co:8443` | where ekyc-pad lives, no trailing slash |
+| `data_channel` | `"session"` | the channel label; the server replies on whatever the browser opens |
+| `relay_only` | `false` | force TURN, for a network that blocks direct connections |
+| `session_timeout_seconds` | `250` | how long one attempt may run (ekyc-pad closes at 180) |
+| `voice_enabled` | `true` | speak each instruction with the browser's speech synthesis |
+| `voice_lang` | `"en-US"` | which installed voice to prefer |
+| `voice_rate` | `1` | 0.5 slow … 2 fast |
+| `screen_title`, `subtitle`, `btn_text` | — | the screen's own copy |
+
+The instruction is spoken as well as shown — a customer turning their head cannot read the screen
+at that moment. Only *changes* are spoken, so the same sentence is never looped, and the customer
+can mute from the header (the choice is remembered). The words are always the server's.
+
+The two calls the browser makes are `GET {pad_base_url}/config` and `POST {pad_base_url}/offer`,
+both carrying `Authorization: Bearer <token>` and `X-Transaction-Id: <transaction>`. The
+transaction is the one the NID verification step returned, so **liveness cannot run before it** —
+without a transaction there is no NID to match against.
+
+Once ekyc-pad reports a matched face, the SDK fetches the verification record and its certificate
+with `POST {baseUrl}api/v11/transaction-result` (`apis.transaction_result`), whose whole body is
+`{ "transactionId": "…" }`. The browser never submits a selfie and never asks for a face match.
+
+> **`transaction-result` is not deployed yet.** On `testidentity…:7000/identity11/` it answers
+> `404 No static resource` as of 31 Dec 2026. The path is the one the eKYC team specified, so it
+> is wired up and will work the moment the endpoint appears — until then the liveness step reaches
+> its verdict and fails on the final **Continue**. Point `apis.transaction_result` elsewhere if the
+> endpoint lands under a different name.
+
+### API versions
+
+`identity11` is the context root and most endpoints are `api/v11`, but not all of them — verified
+against the UAT host on 31 Dec 2026:
+
+| Endpoint | Version | Status |
+|---|---|---|
+| `api/v9/bpl/partner-tokens/ekyc` | **v9** | 200 — `api/v11` of it answers 403 |
+| `api/v11/web-config` | v11 | 200 |
+| `api/v11/nid-face-verification` | v11 | live |
+| `api/v11/sdk-lookups/*` | v11 | 200 |
+| `api/v11/transaction-result` | v11 | **404 — not deployed** |
 
 ### Colours — `theme`
 
@@ -246,7 +303,7 @@ text, disabled fills) are derived, so changing `brand.primaryColor` alone rebran
 | Step 3 — eKYC auth token | your backend → `init({ apiKey: sdkAuthToken })` | done |
 | Step 4 — launch with nid, dob, name, trx_id | `startVerification({ nid, dob, name, trx_id, … })` | done |
 | Step 4 — three callbacks | `onVerificationSuccess` / `onVerificationFailed` / `onError` | done |
-| Step 5 — selfie, liveness, face match inside the SDK | the liveness screen (`flows.liveness`) | done |
+| Step 5 — selfie, liveness, face match inside the SDK | the liveness screen (`flows.liveness`), which streams to ekyc-pad; the decision is the server's | done |
 | Step 5 — failure carries a reason and a code | failure payload: `{ errorCode, message, reason, trx_id, nid }` | done |
 | Step 6 — certificate, verification and the CBVMP approval call | your backend and the CA | out of scope (not the SDK) |
 | Step 7 — SIM activation | your app | out of scope |

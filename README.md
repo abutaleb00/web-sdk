@@ -56,12 +56,11 @@ In the sandbox (`/demo.html`), for a closer look:
 
 | Path | What |
 |---|---|
-| `demo.html` | the sandbox: the SDK beside a live editor for colours, steps, endpoints and the raw JSON |
+| `demo.html` | the sandbox: the SDK beside a live editor for colours, endpoints and the raw JSON |
 | `ekyc-sdk.js` | the SDK itself — React and every screen inside, publishes the global `EkycSdk` |
 | `sdk-config.json` | the configuration the SDK reads at start-up; edit it and reload |
 | `nid-ocr/` | the on-device NID OCR model and its charset |
 | `ort/` | onnxruntime-web wasm (serve gzipped in production) |
-| `models/` | anti-spoof model and face detector weights for the liveness step |
 | `samples/` | sample NID photographs so the scanner can be tried without a real card — leave them out with `npm run build:demo -- --no-samples`, and the demo hides those buttons |
 | `SDK_INTEGRATION.md` | the full integration guide |
 
@@ -87,11 +86,12 @@ In the sandbox (`/demo.html`), for a closer look:
 </script>
 ```
 
-Copy `nid-ocr/`, `ort/`, `models/` and `sdk-config.json` to your web root alongside
-`ekyc-sdk.js`, or point `flows.ocr.model.*` and `flows.liveness.*` at wherever you host them.
+Copy `nid-ocr/`, `ort/` and `sdk-config.json` to your web root alongside `ekyc-sdk.js`, or point
+`flows.ocr.model.*` at wherever you host them. The liveness step hosts nothing: set
+`flows.liveness.pad_base_url` to your ekyc-pad, and register this page's address with it.
 
 Requirements: `.wasm` served as `application/wasm`; CSP allowing
 `script-src 'self' 'wasm-unsafe-eval'`; HTTPS (or localhost) for the camera. No COOP/COEP headers
 are needed.
 
-Built from the project on 2026-12-15.
+Built from the project on 2026-12-31.

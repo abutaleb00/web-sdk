@@ -134,7 +134,8 @@ td{color:var(--ink-2);}
         <div class="toc-list"><a class="" href="#the-whole-document">The whole document</a><a class="" href="#recipes">Recipes</a><a class="" href="#notes">Notes</a></div>
       </nav>
       <main class="doc"><h1 id="sdk-config-json-the-complete-format">sdk-config.json — the complete format<a class="anchor" href="#sdk-config-json-the-complete-format" aria-label="Link to this section">#</a></h1>
-<p>One JSON document drives the whole SDK: which screens run and in what order, every label and message, which fields exist and whether they can be edited, the liveness actions, the API endpoints, and every colour. Nothing listed here is hard-coded in the code.</p>
+<p>One JSON document drives the whole SDK: which screens run and in what order, every label and message, which fields exist and whether they can be edited, the API endpoints, and every colour. Nothing listed here is hard-coded in the code.</p>
+<p>One thing it no longer drives is the liveness challenge list: that moved to the server. See <a href="#liveness">liveness</a> below.</p>
 <p>Where it is read from, later layers winning over earlier ones:</p>
 <ol>
 <li><code>src/config/sdk-config.json</code> — bundled into the build, so the SDK always has a complete config</li>
@@ -149,25 +150,35 @@ td{color:var(--ink-2);}
 <h2 id="the-whole-document">The whole document<a class="anchor" href="#the-whole-document" aria-label="Link to this section">#</a></h2>
 <figure class="code" data-lang="jsonc"><button class="copy" type="button" aria-label="Copy this code">Copy</button><pre><code>{
   <span class="c">// Identification — shown in logs, useful when a config is served per environment.</span>
-  <span class="k">&quot;configVersion&quot;:</span> <span class="s">&quot;web-2026.12.14.01&quot;</span>,
+  <span class="k">&quot;configVersion&quot;:</span> <span class="s">&quot;web-2026.12.31.01&quot;</span>,
   <span class="k">&quot;minVersion&quot;:</span> <span class="s">&quot;1.0.0&quot;</span>,
   <span class="k">&quot;languageType&quot;:</span> <span class="s">&quot;EN&quot;</span>,
 
   <span class="c">// ── backend ───────────────────────────────────────────────────────────────────────────────</span>
   <span class="c">// A path in `apis` is resolved against baseUrl. A full https:// URL there is used as-is, so a</span>
   <span class="c">// single endpoint can live on another host.</span>
-  <span class="k">&quot;baseUrl&quot;:</span> <span class="s">&quot;https://testidentity.digitalsignature.com.bd:7000/identityverify/&quot;</span>,
+  <span class="k">&quot;baseUrl&quot;:</span> <span class="s">&quot;https://testidentity.digitalsignature.com.bd:7000/identity11/&quot;</span>,
 
   <span class="k">&quot;apis&quot;:</span> {
-    <span class="k">&quot;auth_token&quot;:</span> <span class="s">&quot;auth/token&quot;</span>,                        <span class="c">// only when the SDK fetches its own token</span>
-    <span class="k">&quot;ui_config&quot;:</span> <span class="s">&quot;api/v9/web-config&quot;</span>,               <span class="c">// only when features.useRemoteConfig</span>
-    <span class="k">&quot;nid_submit&quot;:</span> <span class="s">&quot;api/v9/nid-face-verification&quot;</span>,      <span class="c">// Step 1 confirm</span>
-    <span class="k">&quot;face_match&quot;:</span> <span class="s">&quot;api/v9/nid-face-verification&quot;</span>,      <span class="c">// Step 5 liveness result</span>
+    <span class="c">// v9, not v11: the token endpoint was not versioned up with the rest — api/v11 of it answers</span>
+    <span class="c">// 403 while api/v9 under the identity11 root answers 200. Only used when the SDK fetches its</span>
+    <span class="c">// own token; normally your backend passes one to init({ apiKey }).</span>
+    <span class="k">&quot;auth_token&quot;:</span> <span class="s">&quot;api/v9/bpl/partner-tokens/ekyc&quot;</span>,
+    <span class="k">&quot;ui_config&quot;:</span> <span class="s">&quot;api/v11/web-config&quot;</span>,                 <span class="c">// only when features.useRemoteConfig</span>
+    <span class="k">&quot;nid_submit&quot;:</span> <span class="s">&quot;api/v11/nid-face-verification&quot;</span>,     <span class="c">// Step 1 confirm</span>
+    <span class="c">// Step 5, after liveness. Body is { transactionId } and nothing else: ekyc-pad already ran</span>
+    <span class="c">// the face match, so this only collects the record and its certificate. There is no</span>
+    <span class="c">// browser-side face-match endpoint any more.</span>
+    <span class="c">//</span>
+    <span class="c">// NOT YET DEPLOYED on testidentity…:7000 — it answers 404 as of 31 Dec 2026. The path is the</span>
+    <span class="c">// one the eKYC team specified; the liveness step will fail at the final Continue until it is</span>
+    <span class="c">// live. Everything before that works.</span>
+    <span class="k">&quot;transaction_result&quot;:</span> <span class="s">&quot;api/v11/transaction-result&quot;</span>,
     <span class="k">&quot;set_pin&quot;:</span> <span class="s">&quot;api/sdk-set-pin&quot;</span>,
     <span class="k">&quot;file_upload&quot;:</span> <span class="s">&quot;api/sdk-file-upload&quot;</span>,              <span class="c">// carried for parity; no web screen yet</span>
     <span class="k">&quot;dynamic_form&quot;:</span> <span class="s">&quot;api/sdk-dynamic-form/submit&quot;</span>,     <span class="c">// carried for parity; no web screen yet</span>
-    <span class="k">&quot;personal_info&quot;:</span> <span class="s">&quot;api/v9/sdk-lookups/personal-info&quot;</span>,
-    <span class="k">&quot;address_lookup&quot;:</span> <span class="s">&quot;api/v9/sdk-lookups/address&quot;</span>
+    <span class="k">&quot;personal_info&quot;:</span> <span class="s">&quot;api/v11/sdk-lookups/personal-info&quot;</span>,
+    <span class="k">&quot;address_lookup&quot;:</span> <span class="s">&quot;api/v11/sdk-lookups/address&quot;</span>
   },
 
   <span class="c">// Client credentials, used ONLY when the host passes no apiKey. In production your backend</span>
@@ -310,53 +321,48 @@ td{color:var(--ink-2);}
     },
 
     <span class="c">// ── liveness ────────────────────────────────────────────────────────────────────────────</span>
+    <span class="c">// The check itself runs on ekyc-pad. The browser opens the camera, sends one video track</span>
+    <span class="c">// over WebRTC, and shows the instructions and the verdict that come back on the data</span>
+    <span class="c">// channel — so there is no step list, no threshold and no model here. ekyc-pad chooses the</span>
+    <span class="c">// challenges and their order, and sends the wording to display.</span>
+    <span class="c">//</span>
+    <span class="c">// An older config's `steps`, `randomize_steps`, `final_step`, `step_timeout_seconds`,</span>
+    <span class="c">// `face_detection_threshold`, `turn`, `smile`, `anti_spoof` and `models` keys are read by</span>
+    <span class="c">// nothing and can be deleted. The `voice_*` keys below still apply — the prompts are spoken,</span>
+    <span class="c">// they are just the server's words now rather than the SDK's.</span>
     <span class="k">&quot;liveness&quot;:</span> {
       <span class="k">&quot;screen_id&quot;:</span> <span class="s">&quot;liveness&quot;</span>,
-      <span class="k">&quot;screen_title&quot;:</span> <span class="s">&quot;Capture Selfie&quot;</span>,
-      <span class="k">&quot;subtitle&quot;:</span> <span class="s">&quot;Follow the on-screen prompts to prove you are physically present.&quot;</span>,
+      <span class="k">&quot;screen_title&quot;:</span> <span class="s">&quot;Liveness Check&quot;</span>,
+      <span class="k">&quot;subtitle&quot;:</span> <span class="s">&quot;Your camera opens when you start the check.&quot;</span>,
+      <span class="k">&quot;btn_text&quot;:</span> <span class="s">&quot;Start liveness check&quot;</span>,
 
-      <span class="c">// The action queue. Same names as the mobile SDK. Reorder, remove, or repeat.</span>
-      <span class="c">// holdDurationMs overrides turn.hold_ms / smile.hold_ms for that one action;</span>
-      <span class="c">// count applies to BLINK only. A per-step &quot;threshold&quot; is not read — see turn/smile below.</span>
-      <span class="k">&quot;steps&quot;:</span> [
-        { <span class="k">&quot;action&quot;:</span> <span class="s">&quot;TURN_HEAD_LEFT&quot;</span>,  <span class="k">&quot;holdDurationMs&quot;:</span> <span class="n">600</span> },
-        { <span class="k">&quot;action&quot;:</span> <span class="s">&quot;BLINK&quot;</span>,           <span class="k">&quot;count&quot;:</span> <span class="n">3</span> },
-        { <span class="k">&quot;action&quot;:</span> <span class="s">&quot;TURN_HEAD_RIGHT&quot;</span>, <span class="k">&quot;holdDurationMs&quot;:</span> <span class="n">600</span> },
-        { <span class="k">&quot;action&quot;:</span> <span class="s">&quot;SMILE&quot;</span>,           <span class="k">&quot;holdDurationMs&quot;:</span> <span class="n">500</span> }
-      ],
-      <span class="k">&quot;randomize_steps&quot;:</span> <span class="b">true</span>,        <span class="c">// shuffle, so a replay cannot predict the order</span>
-      <span class="c">// The selfie is taken moments after the last step, so the last step decides what the</span>
-      <span class="c">// camera sees: a turn leaves the face off-angle, a smile leaves it square to the lens.</span>
-      <span class="c">// This action is held at the end and the rest shuffled. null shuffles everything.</span>
-      <span class="k">&quot;final_step&quot;:</span> <span class="s">&quot;SMILE&quot;</span>,
-      <span class="k">&quot;step_timeout_seconds&quot;:</span> <span class="n">18</span>,
-      <span class="k">&quot;face_detection_threshold&quot;:</span> <span class="n">0.15</span>,
-      <span class="k">&quot;show_face_frame&quot;:</span> <span class="b">true</span>,
+      <span class="c">// Where ekyc-pad lives. It only answers browsers whose page address is registered with it,</span>
+      <span class="c">// port included, and the page must be HTTPS (or http://localhost). Set this to a path on</span>
+      <span class="c">// your own origin to route the two signalling calls through your server instead.</span>
+      <span class="k">&quot;pad_base_url&quot;:</span> <span class="s">&quot;https://livenessuat.ecipher.co:8443&quot;</span>,
 
-      <span class="c">// Spoken prompts, read by the browser's own speech synthesis — no audio files, no network.</span>
+      <span class="c">// The data-channel label. The server replies on whatever channel the browser opened, so</span>
+      <span class="c">// this only matters if ekyc-pad is ever changed to require a particular name.</span>
+      <span class="k">&quot;data_channel&quot;:</span> <span class="s">&quot;session&quot;</span>,
+
+      <span class="c">// Force TURN. Leave false; turn it on only for a network that blocks direct connections.</span>
+      <span class="k">&quot;relay_only&quot;:</span> <span class="b">false</span>,
+
+      <span class="c">// How long one attempt may run. ekyc-pad closes its own side at 180 seconds by default,</span>
+      <span class="c">// so this is the browser's backstop rather than the real limit.</span>
+      <span class="k">&quot;session_timeout_seconds&quot;:</span> <span class="n">250</span>,
+
+      <span class="c">// Spoken prompts, read by the browser's own speech synthesis — no audio files, no network</span>
+      <span class="c">// call. A customer turning their head cannot read the screen at the same time, which is</span>
+      <span class="c">// exactly when the instruction matters most. What is spoken is whatever ekyc-pad sent, and</span>
+      <span class="c">// only when the words change, so the same sentence is never repeated on a loop.</span>
+      <span class="c">//</span>
+      <span class="c">// The customer can silence them from the header; that choice is remembered. Speech needs a</span>
+      <span class="c">// user gesture to unlock, which the Start button provides — a device with no installed</span>
+      <span class="c">// voice stays silent, and the screen still carries every word.</span>
       <span class="k">&quot;voice_enabled&quot;:</span> <span class="b">true</span>,
       <span class="k">&quot;voice_lang&quot;:</span> <span class="s">&quot;en-US&quot;</span>,
-      <span class="k">&quot;voice_rate&quot;:</span> <span class="n">1</span>,                <span class="c">// 0.5 slow … 2 fast</span>
-
-      <span class="c">// How hard the turn steps are. threshold is the nose offset as a fraction of face width:</span>
-      <span class="c">// lower is a smaller turn. grace_ms is how long the head may wobble out of position before</span>
-      <span class="c">// the hold restarts. calibration_frames × 150 ms is the &quot;hold still&quot; wait before the step.</span>
-      <span class="k">&quot;turn&quot;:</span> { <span class="k">&quot;threshold&quot;:</span> <span class="n">0.09</span>, <span class="k">&quot;hold_ms&quot;:</span> <span class="n">600</span>, <span class="k">&quot;grace_ms&quot;:</span> <span class="n">350</span>, <span class="k">&quot;calibration_frames&quot;:</span> <span class="n">10</span> },
-
-      <span class="c">// Same for the smile. width/lift are measured against the customer's own neutral face, so</span>
-      <span class="c">// lower means a fainter smile counts.</span>
-      <span class="k">&quot;smile&quot;:</span> {
-        <span class="k">&quot;width_threshold&quot;:</span> <span class="n">0.022</span>, <span class="k">&quot;lift_threshold&quot;:</span> <span class="n">0.01</span>,
-        <span class="k">&quot;hold_ms&quot;:</span> <span class="n">800</span>, <span class="k">&quot;grace_ms&quot;:</span> <span class="n">350</span>, <span class="k">&quot;calibration_frames&quot;:</span> <span class="n">8</span>
-      },
-
-      <span class="k">&quot;anti_spoof&quot;:</span> { <span class="k">&quot;enable&quot;:</span> <span class="b">true</span>, <span class="k">&quot;threshold&quot;:</span> <span class="n">0.52</span>, <span class="k">&quot;model&quot;:</span> <span class="s">&quot;/models/best_model.onnx&quot;</span> },
-      <span class="k">&quot;models&quot;:</span> {
-        <span class="k">&quot;detector_url&quot;:</span> <span class="s">&quot;/models/face-mesh-model/model.json&quot;</span>,
-        <span class="c">// Host this. Empty makes tfjs fetch the mesh from tfhub.dev, which only redirects to a</span>
-        <span class="c">// short-lived signed Kaggle URL and is the usual reason the step never finishes loading.</span>
-        <span class="k">&quot;landmark_url&quot;:</span> <span class="s">&quot;/models/face-mesh-landmark/model.json&quot;</span>
-      }
+      <span class="k">&quot;voice_rate&quot;:</span> <span class="n">1</span>                 <span class="c">// 0.5 slow … 2 fast</span>
     },
 
     <span class="c">// ── PIN (only when features.enableSetPin) ───────────────────────────────────────────────</span>
@@ -420,7 +426,7 @@ td{color:var(--ink-2);}
 }</code></pre></figure>
 <hr />
 <h2 id="recipes">Recipes<a class="anchor" href="#recipes" aria-label="Link to this section">#</a></h2>
-<div class="table-wrap"><table><thead><tr><th>Goal</th><th>Change</th></tr></thead><tbody><tr><td>Rebrand</td><td><code>theme.light.brand.primaryColor</code> (+ <code>button.backgroundColor</code> if the button differs)</td></tr><tr><td>Always dark</td><td><code>theme.mode: &quot;dark&quot;</code></td></tr><tr><td>Skip the scanner, type the NID</td><td><code>features.enableOcr: false</code></td></tr><tr><td>Forbid typing the details</td><td><code>flows.ocr.allow_manual_entry: false</code> + <code>flows.nid_info.editable_after_scan: false</code></td></tr><tr><td>Trim the photograph before reading</td><td><code>flows.ocr.crop</code> (<code>enable</code>, <code>auto</code>, <code>prompt_on_capture</code>)</td></tr><tr><td>Straight to liveness</td><td><code>enableOcr: false, enableNid: false, enableWelcome: false</code></td></tr><tr><td>Scanner only, no server call</td><td><code>enableFaceMatch: false, submitNidToServer: false</code></td></tr><tr><td>Add the PIN step</td><td><code>features.enableSetPin: true</code></td></tr><tr><td>Lock what the scan read</td><td><code>flows.nid_info.editable_after_scan: false</code></td></tr><tr><td>Hide the father/mother fields</td><td><code>flows.nid_info.father_name.enable: false</code> (same for mother)</td></tr><tr><td>Front of the card only</td><td><code>flows.ocr.require_back: false</code></td></tr><tr><td>Camera only, no uploads</td><td><code>flows.ocr.modes: [&quot;camera&quot;]</code></td></tr><tr><td>Two liveness actions instead of four</td><td>trim <code>flows.liveness.steps</code></td></tr><tr><td>Easier turns</td><td>lower <code>flows.liveness.turn.threshold</code>, lower <code>turn.hold_ms</code></td></tr><tr><td>Easier smile</td><td>lower <code>flows.liveness.smile.width_threshold</code> and <code>lift_threshold</code></td></tr><tr><td>Shorter holds everywhere</td><td><code>turn.hold_ms</code>, <code>smile.hold_ms</code>, or <code>steps[].holdDurationMs</code></td></tr><tr><td>Fewer blinks</td><td><code>flows.liveness.steps</code> → the BLINK step's <code>count</code></td></tr><tr><td>Silence the spoken prompts</td><td><code>flows.liveness.voice_enabled: false</code></td></tr><tr><td>A fixed action order</td><td><code>flows.liveness.randomize_steps: false</code></td></tr><tr><td>End on a different action</td><td><code>flows.liveness.final_step</code> (<code>null</code> to shuffle all four)</td></tr><tr><td>Make liveness stricter</td><td>raise <code>anti_spoof.threshold</code>, lower <code>step_timeout_seconds</code></td></tr><tr><td>Point at staging</td><td><code>baseUrl</code>, or <code>init({ baseUrl })</code></td></tr><tr><td>See why a field parsed wrong</td><td>open the page with <code>?ocrDebug=1</code> and read the console report</td></tr><tr><td>…on every session, on a staging deployment</td><td><code>flows.ocr.debug: true</code></td></tr></tbody></table></div>
+<div class="table-wrap"><table><thead><tr><th>Goal</th><th>Change</th></tr></thead><tbody><tr><td>Rebrand</td><td><code>theme.light.brand.primaryColor</code> (+ <code>button.backgroundColor</code> if the button differs)</td></tr><tr><td>Always dark</td><td><code>theme.mode: &quot;dark&quot;</code></td></tr><tr><td>Skip the scanner, type the NID</td><td><code>features.enableOcr: false</code></td></tr><tr><td>Forbid typing the details</td><td><code>flows.ocr.allow_manual_entry: false</code> + <code>flows.nid_info.editable_after_scan: false</code></td></tr><tr><td>Trim the photograph before reading</td><td><code>flows.ocr.crop</code> (<code>enable</code>, <code>auto</code>, <code>prompt_on_capture</code>)</td></tr><tr><td>Straight to liveness</td><td><code>enableOcr: false, enableNid: false, enableWelcome: false</code> — pass <code>nid</code> and <code>dob</code> to <code>startVerification()</code>, because the NID call still has to run first to issue the transaction ekyc-pad needs</td></tr><tr><td>Scanner only, no server call</td><td><code>enableFaceMatch: false, submitNidToServer: false</code></td></tr><tr><td>Add the PIN step</td><td><code>features.enableSetPin: true</code></td></tr><tr><td>Lock what the scan read</td><td><code>flows.nid_info.editable_after_scan: false</code></td></tr><tr><td>Hide the father/mother fields</td><td><code>flows.nid_info.father_name.enable: false</code> (same for mother)</td></tr><tr><td>Front of the card only</td><td><code>flows.ocr.require_back: false</code></td></tr><tr><td>Camera only, no uploads</td><td><code>flows.ocr.modes: [&quot;camera&quot;]</code></td></tr><tr><td>Change the liveness actions, order or strictness</td><td>not from here — ekyc-pad decides; ask the ekyc-pad team</td></tr><tr><td>Point liveness at another ekyc-pad</td><td><code>flows.liveness.pad_base_url</code></td></tr><tr><td>Route liveness signalling through your own server</td><td><code>flows.liveness.pad_base_url: &quot;/ekyc-pad&quot;</code> + a proxy for <code>/config</code> and <code>/offer</code></td></tr><tr><td>Liveness on a network that blocks peer-to-peer</td><td><code>flows.liveness.relay_only: true</code></td></tr><tr><td>Silence the spoken instructions</td><td><code>flows.liveness.voice_enabled: false</code> (the customer can also mute from the header)</td></tr><tr><td>Spoken instructions in another language</td><td><code>flows.liveness.voice_lang</code> — but ekyc-pad sends the wording, so it only changes the voice, not the words</td></tr><tr><td>Point at staging</td><td><code>baseUrl</code>, or <code>init({ baseUrl })</code></td></tr><tr><td>See why a field parsed wrong</td><td>open the page with <code>?ocrDebug=1</code> and read the console report</td></tr><tr><td>…on every session, on a staging deployment</td><td><code>flows.ocr.debug: true</code></td></tr></tbody></table></div>
 <h2 id="notes">Notes<a class="anchor" href="#notes" aria-label="Link to this section">#</a></h2>
 <ul>
 <li><strong>Unknown keys are preserved</strong>, so you can carry extra configuration for your own app in the same document; the SDK ignores what it does not recognise.</li>

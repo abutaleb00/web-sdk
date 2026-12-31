@@ -735,15 +735,16 @@
           // The deployed config already points at this origin, because the build rewrites it.
           // The dev server serves public/sdk-config.json unrewritten, with the backend's absolute
           // URL — which the browser cannot call — so on localhost aim at the dev proxy instead.
+          // ekyc-pad refuses an origin it does not know, and localhost will never be one, so the
+          // liveness signalling goes through the dev proxy as well.
           ...(/^(localhost|127\.0\.0\.1|\[::1\])$/.test(location.hostname)
-            ? { baseUrl: '/identityverify/' }
+            ? {
+                baseUrl: '/identity11/',
+                flows: { liveness: { pad_base_url: location.origin + '/ekyc-pad' } }
+              }
             : {}),
           ...(apiKey ? { apiKey } : {}),
           branding: { logo_text: 'AM', app_name: 'AMTOB eKYC', footer_text: 'Secured by AMTOB' },
-          // The config API answers voice_enabled:false, and a remote document outranks the file
-          // served beside this page. What init() passes outranks both, which is where a host
-          // states what it actually wants.
-          flows: { liveness: { voice_enabled: true } },
           theme: {
             mode: 'light',
             light: {

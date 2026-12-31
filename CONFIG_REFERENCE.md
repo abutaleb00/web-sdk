@@ -1,8 +1,11 @@
 # sdk-config.json — the complete format
 
 One JSON document drives the whole SDK: which screens run and in what order, every label and
-message, which fields exist and whether they can be edited, the liveness actions, the API
-endpoints, and every colour. Nothing listed here is hard-coded in the code.
+message, which fields exist and whether they can be edited, the API endpoints, and every colour.
+Nothing listed here is hard-coded in the code.
+
+One thing it no longer drives is the liveness challenge list: that moved to the server. See
+[liveness](#liveness) below.
 
 Where it is read from, later layers winning over earlier ones:
 
@@ -25,25 +28,35 @@ EkycSdk.init({ container: "#ekyc", theme: { light: { brand: { primaryColor: "#7C
 ```jsonc
 {
   // Identification — shown in logs, useful when a config is served per environment.
-  "configVersion": "web-2026.12.14.01",
+  "configVersion": "web-2026.12.31.01",
   "minVersion": "1.0.0",
   "languageType": "EN",
 
   // ── backend ───────────────────────────────────────────────────────────────────────────────
   // A path in `apis` is resolved against baseUrl. A full https:// URL there is used as-is, so a
   // single endpoint can live on another host.
-  "baseUrl": "https://testidentity.digitalsignature.com.bd:7000/identityverify/",
+  "baseUrl": "https://testidentity.digitalsignature.com.bd:7000/identity11/",
 
   "apis": {
-    "auth_token": "auth/token",                        // only when the SDK fetches its own token
-    "ui_config": "api/v9/web-config",               // only when features.useRemoteConfig
-    "nid_submit": "api/v9/nid-face-verification",      // Step 1 confirm
-    "face_match": "api/v9/nid-face-verification",      // Step 5 liveness result
+    // v9, not v11: the token endpoint was not versioned up with the rest — api/v11 of it answers
+    // 403 while api/v9 under the identity11 root answers 200. Only used when the SDK fetches its
+    // own token; normally your backend passes one to init({ apiKey }).
+    "auth_token": "api/v9/bpl/partner-tokens/ekyc",
+    "ui_config": "api/v11/web-config",                 // only when features.useRemoteConfig
+    "nid_submit": "api/v11/nid-face-verification",     // Step 1 confirm
+    // Step 5, after liveness. Body is { transactionId } and nothing else: ekyc-pad already ran
+    // the face match, so this only collects the record and its certificate. There is no
+    // browser-side face-match endpoint any more.
+    //
+    // NOT YET DEPLOYED on testidentity…:7000 — it answers 404 as of 31 Dec 2026. The path is the
+    // one the eKYC team specified; the liveness step will fail at the final Continue until it is
+    // live. Everything before that works.
+    "transaction_result": "api/v11/transaction-result",
     "set_pin": "api/sdk-set-pin",
     "file_upload": "api/sdk-file-upload",              // carried for parity; no web screen yet
     "dynamic_form": "api/sdk-dynamic-form/submit",     // carried for parity; no web screen yet
-    "personal_info": "api/v9/sdk-lookups/personal-info",
-    "address_lookup": "api/v9/sdk-lookups/address"
+    "personal_info": "api/v11/sdk-lookups/personal-info",
+    "address_lookup": "api/v11/sdk-lookups/address"
   },
 
   // Client credentials, used ONLY when the host passes no apiKey. In production your backend
@@ -186,53 +199,48 @@ EkycSdk.init({ container: "#ekyc", theme: { light: { brand: { primaryColor: "#7C
     },
 
     // ── liveness ────────────────────────────────────────────────────────────────────────────
+    // The check itself runs on ekyc-pad. The browser opens the camera, sends one video track
+    // over WebRTC, and shows the instructions and the verdict that come back on the data
+    // channel — so there is no step list, no threshold and no model here. ekyc-pad chooses the
+    // challenges and their order, and sends the wording to display.
+    //
+    // An older config's `steps`, `randomize_steps`, `final_step`, `step_timeout_seconds`,
+    // `face_detection_threshold`, `turn`, `smile`, `anti_spoof` and `models` keys are read by
+    // nothing and can be deleted. The `voice_*` keys below still apply — the prompts are spoken,
+    // they are just the server's words now rather than the SDK's.
     "liveness": {
       "screen_id": "liveness",
-      "screen_title": "Capture Selfie",
-      "subtitle": "Follow the on-screen prompts to prove you are physically present.",
+      "screen_title": "Liveness Check",
+      "subtitle": "Your camera opens when you start the check.",
+      "btn_text": "Start liveness check",
 
-      // The action queue. Same names as the mobile SDK. Reorder, remove, or repeat.
-      // holdDurationMs overrides turn.hold_ms / smile.hold_ms for that one action;
-      // count applies to BLINK only. A per-step "threshold" is not read — see turn/smile below.
-      "steps": [
-        { "action": "TURN_HEAD_LEFT",  "holdDurationMs": 600 },
-        { "action": "BLINK",           "count": 3 },
-        { "action": "TURN_HEAD_RIGHT", "holdDurationMs": 600 },
-        { "action": "SMILE",           "holdDurationMs": 500 }
-      ],
-      "randomize_steps": true,        // shuffle, so a replay cannot predict the order
-      // The selfie is taken moments after the last step, so the last step decides what the
-      // camera sees: a turn leaves the face off-angle, a smile leaves it square to the lens.
-      // This action is held at the end and the rest shuffled. null shuffles everything.
-      "final_step": "SMILE",
-      "step_timeout_seconds": 18,
-      "face_detection_threshold": 0.15,
-      "show_face_frame": true,
+      // Where ekyc-pad lives. It only answers browsers whose page address is registered with it,
+      // port included, and the page must be HTTPS (or http://localhost). Set this to a path on
+      // your own origin to route the two signalling calls through your server instead.
+      "pad_base_url": "https://livenessuat.ecipher.co:8443",
 
-      // Spoken prompts, read by the browser's own speech synthesis — no audio files, no network.
+      // The data-channel label. The server replies on whatever channel the browser opened, so
+      // this only matters if ekyc-pad is ever changed to require a particular name.
+      "data_channel": "session",
+
+      // Force TURN. Leave false; turn it on only for a network that blocks direct connections.
+      "relay_only": false,
+
+      // How long one attempt may run. ekyc-pad closes its own side at 180 seconds by default,
+      // so this is the browser's backstop rather than the real limit.
+      "session_timeout_seconds": 250,
+
+      // Spoken prompts, read by the browser's own speech synthesis — no audio files, no network
+      // call. A customer turning their head cannot read the screen at the same time, which is
+      // exactly when the instruction matters most. What is spoken is whatever ekyc-pad sent, and
+      // only when the words change, so the same sentence is never repeated on a loop.
+      //
+      // The customer can silence them from the header; that choice is remembered. Speech needs a
+      // user gesture to unlock, which the Start button provides — a device with no installed
+      // voice stays silent, and the screen still carries every word.
       "voice_enabled": true,
       "voice_lang": "en-US",
-      "voice_rate": 1,                // 0.5 slow … 2 fast
-
-      // How hard the turn steps are. threshold is the nose offset as a fraction of face width:
-      // lower is a smaller turn. grace_ms is how long the head may wobble out of position before
-      // the hold restarts. calibration_frames × 150 ms is the "hold still" wait before the step.
-      "turn": { "threshold": 0.09, "hold_ms": 600, "grace_ms": 350, "calibration_frames": 10 },
-
-      // Same for the smile. width/lift are measured against the customer's own neutral face, so
-      // lower means a fainter smile counts.
-      "smile": {
-        "width_threshold": 0.022, "lift_threshold": 0.01,
-        "hold_ms": 800, "grace_ms": 350, "calibration_frames": 8
-      },
-
-      "anti_spoof": { "enable": true, "threshold": 0.52, "model": "/models/best_model.onnx" },
-      "models": {
-        "detector_url": "/models/face-mesh-model/model.json",
-        // Host this. Empty makes tfjs fetch the mesh from tfhub.dev, which only redirects to a
-        // short-lived signed Kaggle URL and is the usual reason the step never finishes loading.
-        "landmark_url": "/models/face-mesh-landmark/model.json"
-      }
+      "voice_rate": 1                 // 0.5 slow … 2 fast
     },
 
     // ── PIN (only when features.enableSetPin) ───────────────────────────────────────────────
@@ -307,22 +315,19 @@ EkycSdk.init({ container: "#ekyc", theme: { light: { brand: { primaryColor: "#7C
 | Skip the scanner, type the NID | `features.enableOcr: false` |
 | Forbid typing the details | `flows.ocr.allow_manual_entry: false` + `flows.nid_info.editable_after_scan: false` |
 | Trim the photograph before reading | `flows.ocr.crop` (`enable`, `auto`, `prompt_on_capture`) |
-| Straight to liveness | `enableOcr: false, enableNid: false, enableWelcome: false` |
+| Straight to liveness | `enableOcr: false, enableNid: false, enableWelcome: false` — pass `nid` and `dob` to `startVerification()`, because the NID call still has to run first to issue the transaction ekyc-pad needs |
 | Scanner only, no server call | `enableFaceMatch: false, submitNidToServer: false` |
 | Add the PIN step | `features.enableSetPin: true` |
 | Lock what the scan read | `flows.nid_info.editable_after_scan: false` |
 | Hide the father/mother fields | `flows.nid_info.father_name.enable: false` (same for mother) |
 | Front of the card only | `flows.ocr.require_back: false` |
 | Camera only, no uploads | `flows.ocr.modes: ["camera"]` |
-| Two liveness actions instead of four | trim `flows.liveness.steps` |
-| Easier turns | lower `flows.liveness.turn.threshold`, lower `turn.hold_ms` |
-| Easier smile | lower `flows.liveness.smile.width_threshold` and `lift_threshold` |
-| Shorter holds everywhere | `turn.hold_ms`, `smile.hold_ms`, or `steps[].holdDurationMs` |
-| Fewer blinks | `flows.liveness.steps` → the BLINK step's `count` |
-| Silence the spoken prompts | `flows.liveness.voice_enabled: false` |
-| A fixed action order | `flows.liveness.randomize_steps: false` |
-| End on a different action | `flows.liveness.final_step` (`null` to shuffle all four) |
-| Make liveness stricter | raise `anti_spoof.threshold`, lower `step_timeout_seconds` |
+| Change the liveness actions, order or strictness | not from here — ekyc-pad decides; ask the ekyc-pad team |
+| Point liveness at another ekyc-pad | `flows.liveness.pad_base_url` |
+| Route liveness signalling through your own server | `flows.liveness.pad_base_url: "/ekyc-pad"` + a proxy for `/config` and `/offer` |
+| Liveness on a network that blocks peer-to-peer | `flows.liveness.relay_only: true` |
+| Silence the spoken instructions | `flows.liveness.voice_enabled: false` (the customer can also mute from the header) |
+| Spoken instructions in another language | `flows.liveness.voice_lang` — but ekyc-pad sends the wording, so it only changes the voice, not the words |
 | Point at staging | `baseUrl`, or `init({ baseUrl })` |
 | See why a field parsed wrong | open the page with `?ocrDebug=1` and read the console report |
 | …on every session, on a staging deployment | `flows.ocr.debug: true` |

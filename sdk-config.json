@@ -1,8 +1,8 @@
 {
-  "configVersion": "web-2026.12.14.01",
+  "configVersion": "web-2026.12.31.01",
   "minVersion": "1.0.0",
   "languageType": "EN",
-  "baseUrl": "/identityverify/",
+  "baseUrl": "/identity11/",
   "request_timeout_seconds": 60,
   "auth": {
     "enabled": true,
@@ -17,14 +17,14 @@
   },
   "apis": {
     "auth_token": "api/v9/bpl/partner-tokens/ekyc",
-    "ui_config": "api/v9/web-config",
-    "nid_submit": "api/v9/nid-face-verification",
-    "face_match": "api/v9/nid-face-verification",
+    "ui_config": "api/v11/web-config",
+    "nid_submit": "api/v11/nid-face-verification",
+    "transaction_result": "api/v11/transaction-result",
     "set_pin": "api/sdk-set-pin",
     "file_upload": "api/sdk-file-upload",
     "dynamic_form": "api/sdk-dynamic-form/submit",
-    "personal_info": "api/v9/sdk-lookups/personal-info",
-    "address_lookup": "api/v9/sdk-lookups/address"
+    "personal_info": "api/v11/sdk-lookups/personal-info",
+    "address_lookup": "api/v11/sdk-lookups/address"
   },
   "branding": {
     "logo_url": "",
@@ -175,56 +175,16 @@
     },
     "liveness": {
       "screen_id": "liveness",
-      "screen_title": "Capture Selfie",
-      "subtitle": "Follow the on-screen prompts to prove you are physically present.",
-      "steps": [
-        {
-          "action": "TURN_HEAD_LEFT",
-          "holdDurationMs": 600
-        },
-        {
-          "action": "BLINK",
-          "count": 3
-        },
-        {
-          "action": "TURN_HEAD_RIGHT",
-          "holdDurationMs": 600
-        },
-        {
-          "action": "SMILE",
-          "holdDurationMs": 500
-        }
-      ],
-      "randomize_steps": true,
-      "final_step": "SMILE",
-      "step_timeout_seconds": 18,
-      "face_detection_threshold": 0.15,
-      "show_face_frame": true,
+      "screen_title": "Liveness Check",
+      "subtitle": "Your camera opens when you start the check.",
+      "btn_text": "Start liveness check",
+      "pad_base_url": "/ekyc-pad",
+      "data_channel": "session",
+      "relay_only": false,
+      "session_timeout_seconds": 250,
       "voice_enabled": true,
       "voice_lang": "en-US",
-      "voice_rate": 1,
-      "turn": {
-        "threshold": 0.09,
-        "hold_ms": 600,
-        "grace_ms": 350,
-        "calibration_frames": 10
-      },
-      "smile": {
-        "width_threshold": 0.022,
-        "lift_threshold": 0.01,
-        "hold_ms": 800,
-        "grace_ms": 350,
-        "calibration_frames": 8
-      },
-      "anti_spoof": {
-        "enable": true,
-        "threshold": 0.52,
-        "model": "/models/best_model.onnx"
-      },
-      "models": {
-        "detector_url": "/models/face-mesh-model/model.json",
-        "landmark_url": "/models/face-mesh-landmark/model.json"
-      }
+      "voice_rate": 1
     },
     "set_pin": {
       "screen_id": "set_pin",
